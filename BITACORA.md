@@ -23,6 +23,9 @@ Cada entrada se escribe **el mismo día** de la sesión, no al final de la seman
 | 6 | 2026-11-22 | Trabajo individual (César) | César | Se redactan los criterios de aceptación (Dado/Cuando/Entonces) y citas de origen para historias de usuario RF-01 a RF-11; se restauran y cuantifican los 7 RNF con ISO/IEC 25010 y sus métodos de verificación; se definen los riesgos R-04 (consistencia distribuida) y R-05 (conectividad móvil en campo) con mitigaciones; se incorporan 3 artículos de revista indexados con DOI posterior a 2021 en la tabla comparativa de trabajos relacionados y referencias.bib. | Se subsanaron todos los campos marcados como pendientes en la revisión de entrega, garantizando trazabilidad con el guion de entrevista y FORM-AC-01. | Commit `95b1375`; `docs/secciones/03-requisitos.tex`, `docs/secciones/04-arquitectura.tex`, `docs/secciones/02-relacionados.tex`, `docs/referencias.bib` |
 | 7 | 2026-11-22 | Trabajo individual (Angel) | Angel | Se vincula cada dato crítico del análisis CAP con su RNF. Se definen el objetivo general y los cuatro específicos con indicador. Como la entrevista no se realizó, se cambian las citas al acta por la pregunta del guion marcada como sin validar y se explica en el anexo. Se agrega a RF-02 el criterio de asignación por especialidad y se añade el servicio de identidad al C4 nivel 2. Se reescribe la lectura de mediciones del ADR-002. | El entrevistado no estuvo disponible y no hay acta; los requisitos quedan sin validar hasta E2. La exportación de draw.io en modo oscuro dejó el fondo negro y se repitió en modo claro. | Commits `85d930c`, `156a46e`, `47ddae6`, `16af5e6`, `f5a7af0`, `5c4e765` |
 
+| 8 | 2026-12-01 | Organización de la E2 | Angel, Angello, César (por el grupo de WhatsApp) | Se reparte la E2 por roles: Angello hace los Dockerfile, el docker-compose, el gateway y la prueba de concepto; César valida el openapi.yaml, arma la colección de Postman, toma las capturas y revisa las referencias; Angel hace el C4 nivel 3, los ADR-003 a 005, el registro de cambios, la matriz de trazabilidad y arma el documento. El contrato OpenAPI se reparte entre los tres. | En la E1 hubo dos referencias con datos que no correspondían a la obra, no se hizo levantamiento y los C4 no partieron de un bosquejo. Se decide abrir cada DOI y copiar los datos de la página del artículo, hacer la entrevista esta semana y dibujar el C4 desde un bosquejo a mano. | Mensaje del grupo de WhatsApp |
+
+
 ## Sesiones previstas (no registradas todavía)
 
 | Fecha prevista | Tipo | Objetivo |
@@ -36,4 +39,4 @@ Cada entrada se escribe **el mismo día** de la sesión, no al final de la seman
 ```markdown
 | N | AAAA-MM-DD | Sesión de diseño / desarrollo / revisión | Nombres | Decisiones (con enlace al ADR si aplica) | Problema → causa → solución | Ruta de la foto o del acta |
 ```
-| 8 | 2026-12-01 | Organización de la E2 | [quiénes respondieron en el grupo] | [con tus palabras: cómo se repartió la E2 entre Angello, César y tú] | [qué problema resolvieron hoy, por ejemplo que en la E1 faltó levantamiento y referencias verificadas, y qué decidieron hacer] | Mensaje del grupo de WhatsApp |
+
