@@ -36,7 +36,4 @@ Cada entrada se escribe **el mismo día** de la sesión, no al final de la seman
 ```markdown
 | N | AAAA-MM-DD | Sesión de diseño / desarrollo / revisión | Nombres | Decisiones (con enlace al ADR si aplica) | Problema → causa → solución | Ruta de la foto o del acta |
 ```
-
-La fecha, 1/12/2026, y quiénes participaron.
-Qué decidieron: el reparto de la E2, qué le toca a cada uno.
-Qué queda pendiente: el bosquejo a mano, la entrevista con tu familiar, etc.
+| 8 | 2026-12-01 | Organización de la E2 | [quiénes respondieron en el grupo] | [con tus palabras: cómo se repartió la E2 entre Angello, César y tú] | [qué problema resolvieron hoy, por ejemplo que en la E1 faltó levantamiento y referencias verificadas, y qué decidieron hacer] | Mensaje del grupo de WhatsApp |
