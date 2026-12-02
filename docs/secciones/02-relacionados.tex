@@ -1,41 +1,45 @@
 \section{Trabajos relacionados}
 
-Se comparan al menos tres sistemas o estudios publicados que resuelven un problema equivalente
-(gestión de incidencias, mesas de ayuda o sistemas distribuidos de atención). De cada uno se
-indica qué se toma y en qué se diferencia el proyecto.
+Se comparan tres estudios publicados en revistas indexadas sobre gestión de incidencias, mesas de
+ayuda, cumplimiento de SLA y despacho de técnicos de campo (tabla~\ref{tab:relacionados}). En la
+literatura complementaria, Sharma et~al.~\cite{sharma2023} sistematizan la gestión declarativa de
+acuerdos de nivel de servicio (SLA) en redes y servicios de internet, mientras que
+Li~et~al.~\cite{li2022incident} abordan la detección temprana de incidentes en servicios en la
+nube a gran escala.
 
 \begin{table}[H]
 \centering
 \caption{Comparación con trabajos relacionados}
 \label{tab:relacionados}
 \small
-\begin{tabularx}{\linewidth}{@{}clYYY@{}}
+\begin{tabularx}{\linewidth}{@{}c p{2.8cm} Y Y Y@{}}
 \toprule
 \# & Obra & Qué resuelve & Qué tomamos & En qué nos diferenciamos \\
 \midrule
-1 & Li et al. (2022)~\cite{li2022incident}
-  & Detección proactiva de incidentes y generación automatizada de tickets ante degradación de
-    rendimiento en servicios en la nube a gran escala.
-  & Desacoplar el registro inicial del ticket del procesamiento de adjuntos y notificaciones para
-    garantizar persistencia inmediata sin bloqueo.
-  & Li et al. gestionan incidentes internos de centros de datos y telemetría; SGIRI atiende clientes
-    residenciales de ISP, coordinando visitas de técnicos en campo con SLA en horas. \\
+1 & Al-Hawari y Barham (2021)~\cite{alhawari2021}
+  & Clasificación y enrutamiento de tickets en una mesa de ayuda para gestión de servicios de TI
+    (ITSM), reduciendo tiempos de atención inicial.
+  & Separación clara de categorías de incidencia desde el alta para dirigir el ticket hacia la
+    especialidad adecuada sin reasignaciones manuales.
+  & Su sistema opera como portal único universitario para soporte interno; SGIRI atiende clientes de
+    un ISP mediante microservicios desacoplados y despacha técnicos de campo con SLA en horas. \\
 \addlinespace
-2 & Harsh et al. (2023)~\cite{harsh2023murphy}
-  & Diagnóstico y aislamiento de degradaciones intermitentes de rendimiento correlacionando reportes
-    en tickets de soporte con trazas distribuidas.
-  & Propagación de identificadores de correlación (\texttt{X-Correlation-Id}) en cada petición para
-    auditar la trazabilidad completa del ticket entre microservicios.
-  & Murphy enfoca el diagnóstico automático de trazas RPC; SGIRI aborda el flujo operativo humano
-    completo: asignación por carga, seguimiento móvil y validación de evidencias. \\
+2 & Swain y Garza (2023)~\cite{swain2023}
+  & Identificación de factores operativos (grupos de asignación, nivel de impacto y reasignaciones)
+    que determinan el cumplimiento del SLA en la resolución de incidencias de TI.
+  & Priorización de la cola por vencimiento del SLA y registro auditable de reasignaciones para
+    evitar que los tickets queden estancados sin atención.
+  & Swain y Garza analizan datos históricos fuera de línea; SGIRI impone reglas operativas en tiempo
+    real mediante una máquina de estados estricta (\texttt{409 Conflict}) y trazabilidad en línea. \\
 \addlinespace
-3 & Li et al. (2023)~\cite{li2023identifying}
-  & Identificación de cambios de versión o configuración causantes de incidencias reportadas por
-    usuarios en sistemas de servicios en línea.
-  & Validación estricta de precondiciones y máquina de estados en el límite de la API para rechazar
-    transiciones erróneas antes de despachar tareas al personal.
-  & Su estudio se centra en incidentes de código en SaaS; SGIRI atiende la logística de técnicos
-    desplazados con conectividad móvil intermitente y gestión de cuadrillas locales. \\
+3 & Pourjavad y Almehdawe (2022)~\cite{pourjavad2022}
+  & Planificación, asignación y ruteo de técnicos de campo en la industria de telecomunicaciones
+    considerando ventanas de atención, turnos y carga operativa.
+  & Modelo de asignación que toma en cuenta disponibilidad, especialidad y carga actual del técnico
+    en el territorio de cobertura del proveedor de internet.
+  & Su enfoque resuelve optimización matemática fuera de línea para rutas multi-día; SGIRI provee
+    consulta operativa en línea (\texttt{servicio-\allowbreak tecnicos}), actualización móvil y degradación
+    controlada (\texttt{503}). \\
 \bottomrule
 \end{tabularx}
 \end{table}
