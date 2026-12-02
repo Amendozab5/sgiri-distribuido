@@ -37,28 +37,49 @@ La entrevista se hará antes de E2; con sus respuestas se ajustarán los requisi
 
 \section{Verificación de referencias}
 
-\begin{table}[H]
-\centering
-\caption{Comprobación de cada referencia}
-\small
-\begin{tabularx}{\linewidth}{@{}lYl@{}}
+Cada entrada con DOI en \texttt{docs/referencias.bib} fue consultada directamente en la API de
+Crossref y su respuesta JSON completa se conserva como respaldo en \texttt{docs/referencias/}.
+
+\begin{longtable}{@{}p{2.9cm} p{8.8cm} p{2.1cm}@{}}
+\caption{Comprobación de cada referencia}\\
 \toprule
 Clave & Comprobación realizada & Fecha \\
 \midrule
-\texttt{li2022incident} & DOI (\url{https://doi.org/10.1145/3544497.3544499}) abre la obra correcta en ACM Digital Library y los datos bibliográficos coinciden con Crossref. & 22/11/2026 \\
-\addlinespace
-\texttt{harsh2023murphy} & DOI (\url{https://doi.org/10.1145/3603269.3604877}) abre la obra correcta en ACM SIGCOMM y metadatos verificados en Crossref. & 22/11/2026 \\
-\addlinespace
-\texttt{li2023identifying} & DOI (\url{https://doi.org/10.1109/ISSRE59848.2023.00028}) abre la publicación de IEEE ISSRE y metadatos verificados en Crossref. & 22/11/2026 \\
-\addlinespace
-\texttt{gilbert2012} & DOI (\url{https://doi.org/10.1109/MC.2011.389}) comprobado en IEEE Computer Society y verificado en Crossref. & 22/11/2026 \\
-\addlinespace
-\texttt{abadi2012} & DOI (\url{https://doi.org/10.1109/MC.2012.33}) comprobado en IEEE Computer Society y verificado en Crossref. & 22/11/2026 \\
-\addlinespace
-\texttt{basiri2016} & DOI (\url{https://doi.org/10.1109/MS.2016.60}) comprobado en IEEE Software y verificado en Crossref. & 22/11/2026 \\
+\endfirsthead
+\toprule
+Clave & Comprobación realizada & Fecha \\
+\midrule
+\endhead
 \bottomrule
-\end{tabularx}
-\end{table}
+\endfoot
+\texttt{fastly2021} & Informe oficial verificado en \url{https://www.fastly.com/blog/summary-of-june-8-outage} (2021). & 18/11/2026 \\
+\addlinespace
+\texttt{alhawari2021} & DOI \texttt{10.1016/j.jksuci.2019.04.001} (\emph{journal-article}, 2021, vol.~33, núm.~6, pp.~702--718); respaldo en \texttt{docs/referencias/alhawari2021.json}. & 01/12/2026 \\
+\addlinespace
+\texttt{helland2021} & DOI \texttt{10.1145/3475965.3480470} (\emph{journal-article}, 2021, vol.~19, núm.~3, pp.~16--35); respaldo en \texttt{docs/referencias/helland2021.json}. & 01/12/2026 \\
+\addlinespace
+\texttt{li2022incident} & DOI \texttt{10.1145/3544497.3544499} (\emph{journal-article}, 2022, vol.~56, núm.~1, pp.~1--7 corregidas); respaldo en \texttt{docs/referencias/li2022incident.json}. & 01/12/2026 \\
+\addlinespace
+\texttt{pourjavad2022} & DOI \texttt{10.1007/s10479-022-04658-8} (\emph{journal-article}, 2022, vol.~315, núm.~1, pp.~371--395); respaldo en \texttt{docs/referencias/pourjavad2022.json}. & 01/12/2026 \\
+\addlinespace
+\texttt{swain2023} & DOI \texttt{10.1007/s10796-022-10266-5} (\emph{journal-article}, 2023, vol.~25, núm.~2, pp.~819--834); respaldo en \texttt{docs/referencias/swain2023.json}. & 01/12/2026 \\
+\addlinespace
+\texttt{sharma2023} & DOI \texttt{10.1145/3589339} (\emph{journal-article}, 2023, vol.~55, núm.~13s, pp.~1--38); respaldo en \texttt{docs/referencias/sharma2023.json}. & 01/12/2026 \\
+\addlinespace
+\texttt{velepucha2023} & DOI \texttt{10.1109/access.2023.3305687} (\emph{journal-article}, 2023, vol.~11, pp.~88339--88358); respaldo en \texttt{docs/referencias/velepucha2023.json}. & 01/12/2026 \\
+\addlinespace
+\texttt{oumoussa2024} & DOI \texttt{10.1109/access.2024.3365079} (\emph{journal-article}, 2024, vol.~12, pp.~23389--23405); respaldo en \texttt{docs/referencias/oumoussa2024.json}. & 01/12/2026 \\
+\addlinespace
+\texttt{rfc9110} & DOI \texttt{10.17487/rfc9110} (\emph{report}, RFC~9110 HTTP Semantics, 2022); respaldo en \texttt{docs/referencias/rfc9110.json}. & 01/12/2026 \\
+\addlinespace
+\texttt{nist2021abac} & DOI \texttt{10.6028/nist.sp.800-204b} (\emph{report}, NIST SP 800-204B, 2021); respaldo en \texttt{docs/referencias/nist2021abac.json}. & 01/12/2026 \\
+\addlinespace
+\texttt{gilbert2012} & DOI \texttt{10.1109/MC.2011.389} (\emph{journal-article}, 2012, vol.~45, núm.~2, pp.~30--36); respaldo en \texttt{docs/referencias/gilbert2012.json}. & 01/12/2026 \\
+\addlinespace
+\texttt{abadi2012} & DOI \texttt{10.1109/MC.2012.33} (\emph{journal-article}, 2012, vol.~45, núm.~2, pp.~37--42); respaldo en \texttt{docs/referencias/abadi2012.json}. & 01/12/2026 \\
+\addlinespace
+\texttt{basiri2016} & DOI \texttt{10.1109/MS.2016.60} (\emph{journal-article}, 2016, vol.~33, núm.~3, pp.~35--41, autores corregidos); respaldo en \texttt{docs/referencias/basiri2016.json}. & 01/12/2026 \\
+\end{longtable}
 
 \section{Estado de las actividades formativas previas}
 \label{anexo:formativas}
