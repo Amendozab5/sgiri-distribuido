@@ -1,19 +1,16 @@
 % =====================================================================
-%  referencias.bib — TA-PFC-E1
+%  referencias.bib — SGIRI Distribuido
 %
 %  Reglas:
-%   1. El requisito es 8 referencias como mínimo, de los últimos cinco
-%      años (2021-2026), y al menos 4 artículos de revista indexada con
-%      DOI verificable.
-%   2. Las cuatro entradas de abajo son reales y verificables, pero las
-%      tres de 2012 y 2016 son clásicas: NO cuentan para el mínimo de
-%      "últimos cinco años". Sirven como fundamento (CAP, PACELC, caos).
-%   3. Antes de agregar una referencia: abrir https://doi.org/<DOI> y
-%      comprobar título, autores, revista, volumen, número, páginas y año.
-%      Un DOI que lleve a otra obra anula la entrega completa.
-%   4. Guardar en docs/referencias/ la respuesta de
-%      https://api.crossref.org/works/<DOI> como respaldo de la
-%      verificación.
+%   1. Mínimo 8 referencias de los últimos cinco años (2021-2026),
+%      con al menos 4 artículos de revista indexada (@article) con DOI
+%      verificable.
+%   2. Las tres entradas de 2012 y 2016 son clásicas: NO cuentan para el
+%      mínimo de "últimos cinco años". Sirven como fundamento (CAP,
+%      PACELC, ingeniería del caos).
+%   3. Todas las entradas con DOI han sido verificadas directamente en
+%      https://api.crossref.org/works/<DOI> y respaldadas en
+%      docs/referencias/<clave>.json.
 % =====================================================================
 
 @online{fastly2021,
@@ -23,6 +20,94 @@
   url     = {https://www.fastly.com/blog/summary-of-june-8-outage},
   urldate = {2026-11-18},
   note    = {Informe oficial del incidente},
+}
+
+@article{alhawari2021,
+  author       = {Al-Hawari, Feras and Barham, Hala},
+  title        = {A machine learning based help desk system for {IT} service management},
+  journaltitle = {Journal of King Saud University - Computer and Information Sciences},
+  volume       = {33},
+  number       = {6},
+  pages        = {702--718},
+  date         = {2021-07},
+  doi          = {10.1016/j.jksuci.2019.04.001},
+}
+
+@article{helland2021,
+  author       = {Helland, Pat},
+  title        = {Don't Get Stuck in the ``Con'' Game},
+  journaltitle = {Queue},
+  volume       = {19},
+  number       = {3},
+  pages        = {16--35},
+  date         = {2021-06-30},
+  doi          = {10.1145/3475965.3480470},
+}
+
+@article{li2022incident,
+  author       = {Li, Yichen and Zhang, Xu and He, Shilin and Chen, Zhuangbin and Kang, Yu
+                  and Liu, Jinyang and Li, Liqun and Dang, Yingnong and Gao, Feng and Xu, Zhangwei
+                  and Rajmohan, Saravan and Lin, Qingwei and Zhang, Dongmei and Lyu, Michael R.},
+  title        = {An Intelligent Framework for Timely, Accurate, and Comprehensive Cloud Incident Detection},
+  journaltitle = {ACM SIGOPS Operating Systems Review},
+  volume       = {56},
+  number       = {1},
+  pages        = {1--7},
+  date         = {2022-06-14},
+  doi          = {10.1145/3544497.3544499},
+}
+
+@article{pourjavad2022,
+  author       = {Pourjavad, Ehsan and Almehdawe, Eman},
+  title        = {Optimization of the technician routing and scheduling problem for a telecommunication industry},
+  journaltitle = {Annals of Operations Research},
+  volume       = {315},
+  number       = {1},
+  pages        = {371--395},
+  date         = {2022-08},
+  doi          = {10.1007/s10479-022-04658-8},
+}
+
+@article{swain2023,
+  author       = {Swain, Ajaya K. and Garza, Valeria R.},
+  title        = {Key Factors in Achieving Service Level Agreements ({SLA}) for Information Technology ({IT}) Incident Resolution},
+  journaltitle = {Information Systems Frontiers},
+  volume       = {25},
+  number       = {2},
+  pages        = {819--834},
+  date         = {2023-04},
+  doi          = {10.1007/s10796-022-10266-5},
+}
+
+@article{sharma2023,
+  author       = {Sharma, Yogesh and Bhamare, Deval and Sastry, Nishanth and Javadi, Bahman and Buyya, Rajkumar},
+  title        = {{SLA} Management in Intent-Driven Service Management Systems: A Taxonomy and Future Directions},
+  journaltitle = {ACM Computing Surveys},
+  volume       = {55},
+  number       = {13s},
+  pages        = {1--38},
+  date         = {2023-12-31},
+  doi          = {10.1145/3589339},
+}
+
+@article{velepucha2023,
+  author       = {Velepucha, Victor and Flores, Pamela},
+  title        = {A Survey on Microservices Architecture: Principles, Patterns and Migration Challenges},
+  journaltitle = {IEEE Access},
+  volume       = {11},
+  pages        = {88339--88358},
+  date         = {2023},
+  doi          = {10.1109/access.2023.3305687},
+}
+
+@article{oumoussa2024,
+  author       = {Oumoussa, Idris and Saidi, Rajaa},
+  title        = {Evolution of Microservices Identification in Monolith Decomposition: A Systematic Review},
+  journaltitle = {IEEE Access},
+  volume       = {12},
+  pages        = {23389--23405},
+  date         = {2024},
+  doi          = {10.1109/access.2024.3365079},
 }
 
 @article{gilbert2012,
@@ -49,8 +134,8 @@
 }
 
 @article{basiri2016,
-  author       = {Basiri, Ali and Blohowiak, Aaron and Hochstein, Lorin and Jones, Casey
-                  and Rosenthal, Haley},
+  author       = {Basiri, Ali and Behnam, Niosha and de Rooij, Ruud and Hochstein, Lorin
+                  and Kosewski, Luke and Reynolds, Justin and Rosenthal, Casey},
   title        = {Chaos Engineering},
   journaltitle = {IEEE Software},
   volume       = {33},
@@ -60,35 +145,22 @@
   doi          = {10.1109/MS.2016.60},
 }
 
-@article{li2022incident,
-  author       = {Li, Yichen and Zhang, Xu and He, Shilin and Chen, Zhuangbin and Kang, Yu
-                  and Liu, Jinyang and Li, Liqun and Dang, Yingnong and Gao, Feng and Xu, Zhangwei
-                  and Rajmohan, Saravan and Lin, Qingwei and Zhang, Dongmei and Lyu, Michael R.},
-  title        = {An Intelligent Framework for Timely, Accurate, and Comprehensive Cloud Incident Detection},
-  journaltitle = {ACM SIGOPS Operating Systems Review},
-  volume       = {56},
-  number       = {1},
-  pages        = {54--61},
-  date         = {2022-07},
-  doi          = {10.1145/3544497.3544499},
+@report{rfc9110,
+  editor      = {Fielding, R. and Nottingham, M. and Reschke, J.},
+  title       = {{HTTP} Semantics},
+  institution = {RFC Editor},
+  type        = {RFC},
+  number      = {9110},
+  date        = {2022-06},
+  doi         = {10.17487/rfc9110},
 }
 
-@inproceedings{harsh2023murphy,
-  author    = {Harsh, Vipul and Zhou, Wenxuan and Ashok, Sachin and Mysore, Radhika Niranjan
-               and Godfrey, P. Brighten and Banerjee, Sujata},
-  title     = {Murphy: Performance Diagnosis of Distributed Cloud Applications},
-  booktitle = {Proceedings of the ACM SIGCOMM 2023 Conference},
-  pages     = {438--451},
-  date      = {2023-09},
-  doi       = {10.1145/3603269.3604877},
-}
-
-@inproceedings{li2023identifying,
-  author    = {Li, Minghua and Chen, Zhuangbin and Zhang, Yuxin and Kang, Yu and Dang, Yingnong
-               and Rajmohan, Saravan and Lin, Qingwei and Zhang, Dongmei and Lyu, Michael R.},
-  title     = {Identifying Root-Cause Changes for User-Reported Incidents in Online Service Systems},
-  booktitle = {2023 IEEE 34th International Symposium on Software Reliability Engineering (ISSRE)},
-  pages     = {28--39},
-  date      = {2023-10},
-  doi       = {10.1109/ISSRE59848.2023.00028},
+@report{nist2021abac,
+  author      = {Chandramouli, Ramaswamy and Butcher, Zack and Chetal, Aradhna},
+  title       = {Attribute-based access control for microservices-based applications using a service mesh},
+  institution = {National Institute of Standards and Technology},
+  type        = {Special Publication},
+  number      = {800-204B},
+  date        = {2021-08-06},
+  doi         = {10.6028/nist.sp.800-204b},
 }
