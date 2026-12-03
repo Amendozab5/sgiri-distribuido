@@ -1,94 +1,167 @@
 % =====================================================================
-%  referencias.bib — TA-PFC-E1
+%  referencias.bib — TA-PFC-E2 (acumulativo desde E1)
 %
-%  Reglas:
-%   1. El requisito es 8 referencias como mínimo, de los últimos cinco
-%      años (2021-2026), y al menos 4 artículos de revista indexada con
-%      DOI verificable.
-%   2. Las cuatro entradas de abajo son reales y verificables, pero las
-%      tres de 2012 y 2016 son clásicas: NO cuentan para el mínimo de
-%      "últimos cinco años". Sirven como fundamento (CAP, PACELC, caos).
-%   3. Antes de agregar una referencia: abrir https://doi.org/<DOI> y
-%      comprobar título, autores, revista, volumen, número, páginas y año.
-%      Un DOI que lleve a otra obra anula la entrega completa.
-%   4. Guardar en docs/referencias/ la respuesta de
-%      https://api.crossref.org/works/<DOI> como respaldo de la
-%      verificación.
+%  TODAS las entradas con DOI se generaron a partir de la respuesta de
+%  https://api.crossref.org/works/<DOI>, guardada en
+%  docs/referencias/crossref/. No se transcriben a mano.
+%
+%  Verificación reproducible:
+%      python docs/referencias/verificar.py
+%
+%  Comprobado el 2026-12-02. Cualquier cambio de datos debe volver a
+%  ejecutar el verificador; un DOI que lleve a otra obra anula la entrega.
 % =====================================================================
+
+
+@article{gilbert2012,
+  author       = {Gilbert, Seth and Lynch, Nancy},
+  title        = {Perspectives on the CAP Theorem},
+  journaltitle = {Computer},
+  volume       = {45},
+  number       = {2},
+  pages        = {30--36},
+  date         = {2012},
+  doi          = {10.1109/mc.2011.389},
+}
+
+@article{abadi2012,
+  author       = {Abadi, Daniel},
+  title        = {Consistency Tradeoffs in Modern Distributed Database System Design: CAP is Only Part of the Story},
+  journaltitle = {Computer},
+  volume       = {45},
+  number       = {2},
+  pages        = {37--42},
+  date         = {2012},
+  doi          = {10.1109/mc.2012.33},
+}
+
+@article{basiri2016,
+  author       = {Basiri, Ali and Behnam, Niosha and de Rooij, Ruud and Hochstein, Lorin and Kosewski, Luke and Reynolds, Justin and Rosenthal, Casey},
+  title        = {Chaos Engineering},
+  journaltitle = {IEEE Software},
+  volume       = {33},
+  number       = {3},
+  pages        = {35--41},
+  date         = {2016},
+  doi          = {10.1109/ms.2016.60},
+}
+
+@article{li2022incident,
+  author       = {Li, Yichen and Zhang, Xu and He, Shilin and Chen, Zhuangbin and Kang, Yu and Liu, Jinyang and Li, Liqun and Dang, Yingnong and Gao, Feng and Xu, Zhangwei and Rajmohan, Saravan and Lin, Qingwei and Zhang, Dongmei and Lyu, Michael R.},
+  title        = {An Intelligent Framework for Timely, Accurate, and Comprehensive Cloud Incident Detection},
+  journaltitle = {ACM SIGOPS Operating Systems Review},
+  volume       = {56},
+  number       = {1},
+  pages        = {1--7},
+  date         = {2022},
+  doi          = {10.1145/3544497.3544499},
+}
+
+@inproceedings{harsh2023murphy,
+  author       = {Harsh, Vipul and Zhou, Wenxuan and Ashok, Sachin and Mysore, Radhika Niranjan and Godfrey, Brighten and Banerjee, Sujata},
+  title        = {Murphy: Performance Diagnosis of Distributed Cloud Applications},
+  booktitle    = {Proceedings of the ACM SIGCOMM 2023 Conference},
+  pages        = {438--451},
+  date         = {2023},
+  doi          = {10.1145/3603269.3604877},
+}
+
+@inproceedings{li2023identifying,
+  author       = {Zhao, Yujin and Jiang, Ling and Tao, Ye and Zhang, Songlin and Wu, Changlong and Jia, Tong and Huang, Xiaosong and Li, Ying and Wu, Zhonghai},
+  title        = {Identifying Root-Cause Changes for User-Reported Incidents in Online Service Systems},
+  booktitle    = {2023 IEEE 34th International Symposium on Software Reliability Engineering (ISSRE)},
+  pages        = {287--297},
+  date         = {2023},
+  doi          = {10.1109/issre59848.2023.00028},
+}
+
+@article{blinowski2022,
+  author       = {Blinowski, Grzegorz and Ojdowska, Anna and Przybylek, Adam},
+  title        = {Monolithic vs. Microservice Architecture: A Performance and Scalability Evaluation},
+  journaltitle = {IEEE Access},
+  volume       = {10},
+  pages        = {20357--20374},
+  date         = {2022},
+  doi          = {10.1109/access.2022.3152803},
+}
+
+@article{soylemez2022,
+  author       = {Söylemez, Mehmet and Tekinerdogan, Bedir and Kolukısa Tarhan, Ayça},
+  title        = {Challenges and Solution Directions of Microservice Architectures: A Systematic Literature Review},
+  journaltitle = {Applied Sciences},
+  volume       = {12},
+  number       = {11},
+  pages        = {5507},
+  date         = {2022},
+  doi          = {10.3390/app12115507},
+}
+
+@article{abgaz2023,
+  author       = {Abgaz, Yalemisew and McCarren, Andrew and Elger, Peter and Solan, David and Lapuz, Neil and Bivol, Marin and Jackson, Glenn and Yilmaz, Murat and Buckley, Jim and Clarke, Paul},
+  title        = {Decomposition of Monolith Applications Into Microservices Architectures: A Systematic Review},
+  journaltitle = {IEEE Transactions on Software Engineering},
+  volume       = {49},
+  number       = {8},
+  pages        = {4213--4242},
+  date         = {2023},
+  doi          = {10.1109/tse.2023.3287297},
+}
+
+@article{bacao2026,
+  author       = {Bação, Joaquim Luz and Guerreiro, Sérgio},
+  title        = {Consistency challenges in event-driven microservices: a literature review on data, process, and system evolution},
+  journaltitle = {Computing},
+  volume       = {108},
+  number       = {7},
+  date         = {2026},
+  doi          = {10.1007/s00607-026-01701-5},
+}
+
+@article{usman2022,
+  author       = {Usman, Muhammad and Ferlin, Simone and Brunstrom, Anna and Taheri, Javid},
+  title        = {A Survey on Observability of Distributed Edge \& Container-Based Microservices},
+  journaltitle = {IEEE Access},
+  volume       = {10},
+  pages        = {86904--86919},
+  date         = {2022},
+  doi          = {10.1109/access.2022.3193102},
+}
+
+@article{choi2024,
+  author       = {Choi, Dongmin and Seo, Hyunmin and Kim, Kwanwoo and You, Myoungsung and Shin, Seungwon and Kim, Jinwoo},
+  title        = {Uncovering Threats in Container Systems: A Study on Misconfigured Container Components in the Wild},
+  journaltitle = {IEEE Access},
+  volume       = {12},
+  pages        = {192931--192945},
+  date         = {2024},
+  doi          = {10.1109/access.2024.3514751},
+}
+
+@article{zhong2023,
+  author       = {Zhong, Chenxing and Zhang, He and Li, Chao and Huang, Huang and Feitosa, Daniel},
+  title        = {On measuring coupling between microservices},
+  journaltitle = {Journal of Systems and Software},
+  volume       = {200},
+  pages        = {111670},
+  date         = {2023},
+  doi          = {10.1016/j.jss.2023.111670},
+}
+
+@article{navarro2025,
+  author       = {Navarro, Antonio},
+  title        = {Local, Global, and Saga Transactions for SOA Services and Microservices (*Services)},
+  journaltitle = {IEEE Access},
+  volume       = {13},
+  pages        = {80206--80246},
+  date         = {2025},
+  doi          = {10.1109/access.2025.3566230},
+}
 
 @online{fastly2021,
   author  = {Rockwell, Nick},
   title   = {Summary of the {June} 8, 2021 Outage},
   date    = {2021-06-08},
   url     = {https://www.fastly.com/blog/summary-of-june-8-outage},
-  urldate = {2026-11-18},
+  urldate = {2026-12-02},
   note    = {Informe oficial del incidente},
-}
-
-@article{gilbert2012,
-  author       = {Gilbert, Seth and Lynch, Nancy},
-  title        = {Perspectives on the {CAP} Theorem},
-  journaltitle = {Computer},
-  volume       = {45},
-  number       = {2},
-  pages        = {30--36},
-  date         = {2012-02},
-  doi          = {10.1109/MC.2011.389},
-}
-
-@article{abadi2012,
-  author       = {Abadi, Daniel},
-  title        = {Consistency Tradeoffs in Modern Distributed Database System Design:
-                  {CAP} is Only Part of the Story},
-  journaltitle = {Computer},
-  volume       = {45},
-  number       = {2},
-  pages        = {37--42},
-  date         = {2012-02},
-  doi          = {10.1109/MC.2012.33},
-}
-
-@article{basiri2016,
-  author       = {Basiri, Ali and Blohowiak, Aaron and Hochstein, Lorin and Jones, Casey
-                  and Rosenthal, Haley},
-  title        = {Chaos Engineering},
-  journaltitle = {IEEE Software},
-  volume       = {33},
-  number       = {3},
-  pages        = {35--41},
-  date         = {2016-05},
-  doi          = {10.1109/MS.2016.60},
-}
-
-@article{li2022incident,
-  author       = {Li, Yichen and Zhang, Xu and He, Shilin and Chen, Zhuangbin and Kang, Yu
-                  and Liu, Jinyang and Li, Liqun and Dang, Yingnong and Gao, Feng and Xu, Zhangwei
-                  and Rajmohan, Saravan and Lin, Qingwei and Zhang, Dongmei and Lyu, Michael R.},
-  title        = {An Intelligent Framework for Timely, Accurate, and Comprehensive Cloud Incident Detection},
-  journaltitle = {ACM SIGOPS Operating Systems Review},
-  volume       = {56},
-  number       = {1},
-  pages        = {54--61},
-  date         = {2022-07},
-  doi          = {10.1145/3544497.3544499},
-}
-
-@inproceedings{harsh2023murphy,
-  author    = {Harsh, Vipul and Zhou, Wenxuan and Ashok, Sachin and Mysore, Radhika Niranjan
-               and Godfrey, P. Brighten and Banerjee, Sujata},
-  title     = {Murphy: Performance Diagnosis of Distributed Cloud Applications},
-  booktitle = {Proceedings of the ACM SIGCOMM 2023 Conference},
-  pages     = {438--451},
-  date      = {2023-09},
-  doi       = {10.1145/3603269.3604877},
-}
-
-@inproceedings{li2023identifying,
-  author    = {Li, Minghua and Chen, Zhuangbin and Zhang, Yuxin and Kang, Yu and Dang, Yingnong
-               and Rajmohan, Saravan and Lin, Qingwei and Zhang, Dongmei and Lyu, Michael R.},
-  title     = {Identifying Root-Cause Changes for User-Reported Incidents in Online Service Systems},
-  booktitle = {2023 IEEE 34th International Symposium on Software Reliability Engineering (ISSRE)},
-  pages     = {28--39},
-  date      = {2023-10},
-  doi       = {10.1109/ISSRE59848.2023.00028},
 }
