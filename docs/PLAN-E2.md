@@ -16,7 +16,7 @@ sin fuente verificable.
 
 | Problema de la E1 | Efecto | Cómo se corrige en la E2 |
 |---|---|---|
-| Referencias con autores y páginas inventados | P6 → 0,0 para todo el equipo | `docs/referencias.bib` se genera desde Crossref y se comprueba con `docs/referencias/verificar.py` (14/14 OK al 2/12) |
+| Referencias con autores y páginas inventados | P6 → 0,0 para todo el equipo | `docs/referencias.bib` se comprueba con `docs/referencias/verificar.py` (23/23 con DOI OK al 2/12) |
 | Sin levantamiento real | D3 = 0 y requisitos sin origen | Entrevista formal el jueves 3/12, con consentimiento y acta; si no se concreta, encuesta con respuestas crudas |
 | C4 generado por IA y sin bosquejo | D2/D3 bajos | Bosquejo a mano el viernes 4/12, foto con fecha; el C4 se dibuja a partir de ese bosquejo |
 | 359 desbordes de línea y 1 referencia sin resolver | D5 en nivel 1 | Compilar con `-interaction=nonstopmode` y corregir todo `Overfull \hbox` antes del cierre |

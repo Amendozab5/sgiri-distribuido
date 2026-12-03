@@ -5,8 +5,7 @@
 El sistema atiende a tres grupos de usuarios que no comparten lugar ni horario: clientes que
 reportan una falla, agentes de mesa de ayuda y técnicos de campo que actualizan el estado desde el
 celular. El servicio se usa todos los días y el SLA se mide en horas, de modo que una caída no es
-un inconveniente: es un incumplimiento contractual con costo medible
-(tabla~\ref{tab:consecuencias}).
+un inconveniente: es un incumplimiento contractual con impacto directo en la operación.
 
 Tres requisitos no funcionales sostienen la decisión. El \textbf{RNF-01} exige 99,5\,\% de
 disponibilidad mensual, es decir, un máximo de 3,6 h fuera de servicio: eso obliga a tener más de
@@ -36,10 +35,12 @@ detención consume el presupuesto de disponibilidad del RNF-01.
 
 \subsection{Qué se distribuye y qué no}
 
-Distribuir no es fragmentar todo. En este proyecto se distribuye lo que tiene ritmos distintos de
-cambio y de carga (incidencias, técnicos, notificaciones, identidad), y se mantiene junto lo que
-debe ser consistente en una sola operación (estado y asignación del ticket). El análisis
-CAP/PACELC de la sección~\ref{sec:cap} fija esa frontera dato por dato.
+Distribuir no es fragmentar todo. Como señalan las revisiones sobre descomposición y patrones de
+microservicios~\cite{velepucha2023,oumoussa2024}, los límites entre servicios deben seguir
+capacidades de negocio y ritmos de cambio independientes. En este proyecto se distribuye lo que
+tiene ritmos distintos de cambio y de carga (incidencias, técnicos, notificaciones, identidad), y se
+mantiene junto lo que debe ser consistente en una sola operación (estado y asignación del ticket).
+El análisis CAP/PACELC de la sección~\ref{sec:cap} fija esa frontera dato por dato.
 
 \section{Arquitectura base con el modelo C4}
 
@@ -66,7 +67,10 @@ CAP/PACELC de la sección~\ref{sec:cap} fija esa frontera dato por dato.
 
 Cada interacción del diagrama de contenedores se clasifica por tipo (sincrónica o asincrónica),
 mecanismo (REST, gRPC, mensajería) y la razón por la que se eligió, apoyada en lo medido en PE-U1
-y en lo decidido en el ADR-002. Los identificadores son los mismos del diagrama de contenedores:
+y en lo decidido en el ADR-002. La semántica de los códigos HTTP (\texttt{409} y \texttt{503})
+sigue la especificación RFC~9110~\cite{rfc9110}, y la protección de los servicios detrás del
+gateway mediante control de acceso con tokens sigue las recomendaciones del NIST~\cite{nist2021abac}.
+Los identificadores son los mismos del diagrama de contenedores:
 \texttt{SVC-INC} (incidencias), \texttt{SVC-TEC} (técnicos), \texttt{SVC-NOT} (notificaciones),
 \texttt{GW-01} (API Gateway) y \texttt{ALM-ADJ} (almacenamiento de adjuntos).
 
@@ -85,7 +89,7 @@ Interacción & Tipo & Mecanismo & Justificación & Tolerancia a fallos \\
 \endfoot
 \texttt{SVC-INC} $\rightarrow$ \texttt{SVC-TEC}
 & Sincrónica & REST/JSON & El agente espera la respuesta para asignar; el dato cambia poco y se
-consulta con frecuencia & \emph{Timeout} 2 s, 2 reintentos, \texttt{503} controlado \\
+consulta con frecuencia & \emph{Timeout} 2 s, 2 reintentos, \emph{circuit breaker} y \texttt{503} controlado \\
 \addlinespace
 \texttt{SVC-INC} $\rightarrow$ \texttt{SVC-NOT}
 & Asincrónica & Mensajería (AMQP) & El aviso no debe bloquear el alta; si falla, se reintenta sin
@@ -104,8 +108,9 @@ verificación de salud \\
 \label{sec:cap}
 
 El teorema CAP describe qué se sacrifica durante una partición de red~\cite{gilbert2012}; PACELC
-agrega qué se sacrifica cuando no la hay~\cite{abadi2012}. La tabla se lee por dato crítico, no por
-servicio.
+agrega qué se sacrifica cuando no la hay~\cite{abadi2012}, mientras que el diseño de operaciones
+convergentes permite tolerar consistencia eventual en lecturas secundarias~\cite{helland2021}. La
+tabla se lee por dato crítico, no por servicio.
 
 \begin{longtable}{@{}p{3.3cm} p{4.3cm} p{3.9cm} p{3.5cm}@{}}
 \caption{Decisión CAP/PACELC por dato crítico}
@@ -169,7 +174,8 @@ Consultas predecibles; el alta no depende de servicios externos \\
 \label{sec:riesgos}
 
 Los tres primeros riesgos provienen del análisis de FORM-AC-01 (incidente de Fastly del 8 de junio
-de 2021, \cite{fastly2021}) aplicado a SGIRI; los dos restantes son propios de este proyecto.
+de 2021, \cite{fastly2021}) aplicado a SGIRI; los dos restantes son propios de este proyecto, y su
+verificación controlada mediante inyección de fallos sigue el enfoque descrito en~\cite{basiri2016}.
 
 \begin{longtable}{@{}p{0.8cm} p{4.6cm} p{1.0cm} p{1.1cm} p{5.9cm}@{}}
 \caption{Riesgos técnicos, probabilidad, impacto y mitigación}

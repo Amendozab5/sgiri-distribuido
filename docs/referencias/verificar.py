@@ -42,38 +42,43 @@ def normalizar(texto: str) -> str:
     return re.sub(r"\s+", " ", texto).strip().lower()
 
 
-def leer_bib(ruta: str) -> list[dict[str, str]]:
-    """Parser mínimo: una entrada por bloque @tipo{clave, campo = {valor}, ...}.
+def _campos(bloque: str) -> dict[str, str]:
+    """Extrae ``campo = {valor}`` recorriendo llaves anidadas y saltos de línea."""
+    campos: dict[str, str] = {}
+    posicion = 0
+    while True:
+        coincidencia = re.search(r"(\w+)\s*=\s*\{", bloque[posicion:])
+        if not coincidencia:
+            break
+        nombre = coincidencia.group(1).lower()
+        inicio = posicion + coincidencia.end()
+        profundidad = 1
+        fin = inicio
+        while fin < len(bloque) and profundidad:
+            if bloque[fin] == "{":
+                profundidad += 1
+            elif bloque[fin] == "}":
+                profundidad -= 1
+            fin += 1
+        campos[nombre] = " ".join(bloque[inicio : fin - 1].split())
+        posicion = fin
+    return campos
 
-    En este .bib cada campo ocupa una sola línea, de modo que basta con
-    reconocer la cabecera y las líneas ``campo = {valor},``.
-    """
+
+def leer_bib(ruta: str) -> list[dict[str, str]]:
+    """Lee un .bib aceptando valores de varias líneas y llaves anidadas."""
     with open(ruta, encoding="utf-8") as fh:
-        lineas = fh.readlines()
+        texto = fh.read()
 
     entradas: list[dict[str, str]] = []
-    actual: dict[str, str] | None = None
-
-    for linea in lineas:
-        limpia = linea.strip()
-        if limpia.startswith("@"):
-            if actual is not None:
-                entradas.append(actual)
-            cabecera = re.match(r"@(\w+)\{([^,]+),", limpia)
-            actual = (
-                {"_tipo": cabecera.group(1).lower(), "_clave": cabecera.group(2).strip()}
-                if cabecera
-                else None
-            )
+    for bloque in re.split(r"(?m)^@", texto)[1:]:
+        cabecera = re.match(r"(\w+)\{([^,]+),", bloque)
+        if not cabecera:
             continue
-        if actual is None:
-            continue
-        coincidencia = re.match(r"(\w+)\s*=\s*\{(.*)\},?\s*$", limpia)
-        if coincidencia:
-            actual[coincidencia.group(1).lower()] = coincidencia.group(2)
-
-    if actual is not None:
-        entradas.append(actual)
+        entrada = _campos(bloque)
+        entrada["_tipo"] = cabecera.group(1).lower()
+        entrada["_clave"] = cabecera.group(2).strip()
+        entradas.append(entrada)
     return entradas
 
 
@@ -106,9 +111,13 @@ def comparar(entrada: dict[str, str], registro: dict) -> list[str]:
             fallos.append(f"primer autor: .bib={esperado_autor!r} crossref={familia!r}")
 
     anio_bib = re.search(r"\d{4}", entrada.get("date", ""))
-    anio_real = registro.get("issued", {}).get("date-parts", [[None]])[0][0]
-    if anio_bib and anio_real and int(anio_bib.group()) != int(anio_real):
-        fallos.append(f"año: .bib={anio_bib.group()} crossref={anio_real}")
+    anios_reales: set[int] = set()
+    for campo in ("issued", "published-print", "published-online", "published"):
+        partes = registro.get(campo, {}).get("date-parts") or []
+        if partes and partes[0] and partes[0][0]:
+            anios_reales.add(int(partes[0][0]))
+    if anio_bib and anios_reales and int(anio_bib.group()) not in anios_reales:
+        fallos.append(f"año: .bib={anio_bib.group()} crossref={sorted(anios_reales)}")
 
     for campo, clave in (("volume", "volume"), ("number", "issue"), ("pages", "page")):
         valor_bib = entrada.get(campo)
@@ -130,9 +139,10 @@ def comparar(entrada: dict[str, str], registro: dict) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--refrescar", action="store_true", help="ignora la caché y consulta Crossref")
+    parser.add_argument("--bib", default=BIB, help="ruta del .bib que se quiere comprobar")
     args = parser.parse_args()
 
-    entradas = [e for e in leer_bib(BIB) if e.get("doi")]
+    entradas = [e for e in leer_bib(args.bib) if e.get("doi")]
     if not entradas:
         print("No se encontraron entradas con DOI.", file=sys.stderr)
         return 1
