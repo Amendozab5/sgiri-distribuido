@@ -115,9 +115,10 @@ requisito ya no se puede cumplir.
 |---|---|---|---|
 | 09:00 | Los tres | **Sesión de diseño**: bosquejo a mano del C4 o de las rutas del gateway | Foto 1: equipo trabajando, fecha visible |
 | 10:00 | Los tres | Foto 2: equipo con el bosquejo en la mano, fecha visible | `evidencias/fotos/2026-12-04_*.jpg` |
-| 11:00 | Angello | `docker compose up` completo + captura de contenedores saludables | `evidencias/capturas/e2-01-compose.png` |
+| 11:00 | Angello | `docker compose up` completo y deja la terminal con `docker compose ps` | Contenedores arriba |
+| 11:30 | César | Captura de contenedores en estado saludable | `evidencias/capturas/e2-01-compose.png` |
 | 12:00 | César | Validación de `openapi.yaml` en Swagger Editor + captura sin errores | `evidencias/capturas/e2-02-openapi.png` |
-| 13:00 | Angello | Llamada con token (200) y sin token (401) + capturas | `e2-03-token.png`, `e2-04-sin-token.png` |
+| 13:00 | Angello y César | Llamada con token (200) y sin token (401); César toma las capturas | `e2-03-token.png`, `e2-04-sin-token.png` |
 | 15:00 | Angel | Integrar secciones al `.tex` y compilar | `main.pdf` con las secciones nuevas |
 | 17:00 | Los tres | **Grabar el video** de 5–7 min, cada uno su rol, con la POC en vivo | Enlace de YouTube en `README.md` |
 | 20:00 | Los tres | Tercer commit del día + cerrar issues | 3 commits más por integrante |
@@ -140,9 +141,12 @@ requisito ya no se puede cumplir.
 
 | Integrante | Rol | Responsabilidad en la E2 | Entregables |
 |---|---|---|---|
-| Angel Daniel Zambrano Yong | Arquitecto y Documentación | C4 nivel 3 actualizado, ADR-003/004/005, CAP/PACELC, riesgos, integración del `.tex`, compilación limpia, PDF del SGA | `docs/secciones/08-*.tex` a `14-*.tex`, `docs/adr/ADR-003..005`, `docs/main.pdf`, `docs/sga.pdf` |
-| Angello Agustín Mendoza Bermello | Líder de Desarrollo | Código de los servicios, gateway, Dockerfiles, `docker-compose.yml`, `.env.example`, POC, capturas de ejecución | `src/*`, `gateway/*`, `docker-compose.yml`, `evidencias/capturas/e2-*` |
-| César Abraham Macías Vásquez | Responsable de Calidad | Contrato OpenAPI 3, reglas de diseño del API, matriz de trazabilidad, verificación de referencias, acta de entrevista, pruebas | `api/openapi.yaml`, sección de contrato y trazabilidad, `docs/referencias/` |
+| Angel Daniel Zambrano Yong | Arquitecto y Documentación | C4 nivel 3 actualizado, ADR-003/004/005, registro de cambios, matriz de trazabilidad, CAP/PACELC, riesgos, integración del `.tex`, compilación limpia, PDF del SGA | `docs/secciones/08-*.tex` a `14-*.tex`, `docs/adr/ADR-003..005`, `docs/main.pdf`, `docs/sga.pdf` |
+| Angello Agustín Mendoza Bermello | Líder de Desarrollo | Código de los servicios, gateway, Dockerfiles, `docker-compose.yml`, `.env.example`, prueba de concepto | `src/*`, `gateway/*`, `docker-compose.yml` |
+| César Abraham Macías Vásquez | Responsable de Calidad | Contrato OpenAPI 3, reglas de diseño del API, colección de Postman, validación del contrato, capturas de ejecución, verificación de referencias, acta de entrevista, pruebas | `api/openapi.yaml`, `evidencias/capturas/e2-*`, `docs/referencias/` |
+
+Este reparto es el que el equipo acordó el 1 de diciembre (BITACORA #8). El plan no lo cambia; solo
+lo traduce a fechas y a criterios de terminado.
 
 La tabla de aportes se llena con enlaces reales a commits e issues. No se escribe un aporte que no
 tenga un commit o un issue verificable.
