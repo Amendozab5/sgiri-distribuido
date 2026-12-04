@@ -1,0 +1,495 @@
+openapi: 3.0.3
+info:
+  title: SGIRI Distribuido API
+  version: 2.0.0
+  description: >-
+    Contrato REST/JSON del Sistema de Gestión de Incidencias para proveedores de servicios de
+    internet (SGIRI Distribuido). Todas las rutas de negocio se exponen detrás del API Gateway con
+    autenticación JWT Bearer y trazabilidad mediante X-Correlation-Id.
+servers:
+  - url: http://localhost:8080
+    description: API Gateway local (Docker Compose E2)
+  - url: http://localhost:8082
+    description: Servicio de incidencias directo
+  - url: http://localhost:8081
+    description: Servicio de técnicos / directorio directo
+
+tags:
+  - name: Salud
+    description: Verificación de disponibilidad del gateway y microservicios
+  - name: Identidad
+    description: Autenticación y emisión de tokens JWT (svc-identidad)
+  - name: Técnicos
+    description: Catálogo, disponibilidad y carga de técnicos (svc-directorio)
+  - name: Incidencias
+    description: Registro, consulta, asignación y control de estados de tickets (svc-incidencias)
+
+paths:
+  /actuator/health:
+    get:
+      tags:
+        - Salud
+      summary: Estado de salud del gateway o microservicio
+      operationId: obtenerSalud
+      responses:
+        "200":
+          description: Servicio operativo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /api/v1/auth/login:
+    post:
+      tags:
+        - Identidad
+      summary: Autenticar usuario y emitir token JWT
+      operationId: iniciarSesion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Autenticación exitosa con token JWT
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: Credenciales inválidas
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /api/v1/tecnicos:
+    get:
+      tags:
+        - Técnicos
+      summary: Listar técnicos y su carga actual
+      operationId: listarTecnicos
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CorrelationIdHeader"
+        - name: disponible
+          in: query
+          required: false
+          description: Filtrar únicamente técnicos disponibles
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Lista de técnicos registrados
+          headers:
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Tecnico"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/v1/tecnicos/{id}:
+    get:
+      tags:
+        - Técnicos
+      summary: Consultar detalle de un técnico por identificador
+      operationId: obtenerTecnicoPorId
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CorrelationIdHeader"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: Técnico encontrado
+          headers:
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tecnico"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+
+  /api/v1/tickets:
+    get:
+      tags:
+        - Incidencias
+      summary: Listar tickets de incidencias registrados
+      operationId: listarTickets
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CorrelationIdHeader"
+      responses:
+        "200":
+          description: Lista de tickets
+          headers:
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ticket"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+    post:
+      tags:
+        - Incidencias
+      summary: Registrar un nuevo ticket de incidencia
+      operationId: crearTicket
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CorrelationIdHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TicketCreate"
+      responses:
+        "201":
+          description: Ticket registrado correctamente (emite evento ticket.creado)
+          headers:
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ticket"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+
+  /api/v1/tickets/{id}:
+    get:
+      tags:
+        - Incidencias
+      summary: Consultar un ticket con datos resueltos del técnico asignado
+      operationId: obtenerTicketPorId
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CorrelationIdHeader"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: Ticket con datos del técnico consultados vía REST
+          headers:
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TicketDetalle"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "503":
+          description: Degradación controlada cuando el servicio dependiente no responde o el circuito está abierto
+          headers:
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DegradedErrorResponse"
+
+  /api/v1/tickets/{id}/estado:
+    patch:
+      tags:
+        - Incidencias
+      summary: Actualizar el estado de un ticket validando la máquina de estados
+      operationId: actualizarEstadoTicket
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: "#/components/parameters/CorrelationIdHeader"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EstadoUpdate"
+      responses:
+        "200":
+          description: Estado actualizado correctamente
+          headers:
+            X-Correlation-Id:
+              $ref: "#/components/headers/CorrelationId"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Ticket"
+        "400":
+          $ref: "#/components/responses/BadRequestError"
+        "401":
+          $ref: "#/components/responses/UnauthorizedError"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          description: Transición de estado no permitida (mitigación de R-01)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    CorrelationIdHeader:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      description: Identificador de correlación propagado entre gateway y microservicios
+      schema:
+        type: string
+        example: sgiri-e2-001
+
+  headers:
+    CorrelationId:
+      description: Identificador de correlación devuelto en la respuesta
+      schema:
+        type: string
+
+  responses:
+    BadRequestError:
+      description: Parámetro o cuerpo de solicitud inválido
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    UnauthorizedError:
+      description: Token JWT ausente, inválido o expirado
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    NotFoundError:
+      description: Recurso no encontrado
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+
+  schemas:
+    HealthResponse:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          example: UP
+        servicio:
+          type: string
+          example: svc-incidencias
+        circuit_breaker:
+          type: object
+          properties:
+            estado:
+              type: string
+              enum: [CERRADO, ABIERTO, SEMI_ABIERTO]
+            fallos_consecutivos:
+              type: integer
+
+    LoginRequest:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+          example: agente01
+        password:
+          type: string
+          format: password
+          example: demo-password
+
+    LoginResponse:
+      type: object
+      required:
+        - access_token
+        - token_type
+      properties:
+        access_token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        token_type:
+          type: string
+          example: bearer
+        expires_in:
+          type: integer
+          example: 1800
+
+    Tecnico:
+      type: object
+      required:
+        - id
+        - nombre
+        - zona
+        - disponible
+        - casos_abiertos
+      properties:
+        id:
+          type: integer
+          example: 1
+        nombre:
+          type: string
+          example: Luis Vera
+        zona:
+          type: string
+          example: Quevedo centro
+        disponible:
+          type: boolean
+          example: true
+        casos_abiertos:
+          type: integer
+          minimum: 0
+          example: 2
+
+    EstadoTicket:
+      type: string
+      enum: [nueva, asignada, en_proceso, resuelta, cerrada]
+
+    TicketCreate:
+      type: object
+      required:
+        - titulo
+        - sla_horas
+      properties:
+        titulo:
+          type: string
+          minLength: 5
+          example: Corte intermitente en el nodo 3
+        sla_horas:
+          type: integer
+          minimum: 1
+          example: 8
+        tecnico_id:
+          type: integer
+          nullable: true
+          example: 1
+
+    EstadoUpdate:
+      type: object
+      required:
+        - estado
+      properties:
+        estado:
+          $ref: "#/components/schemas/EstadoTicket"
+        nota:
+          type: string
+          example: Enlace de fibra restablecido
+
+    Ticket:
+      type: object
+      required:
+        - id
+        - titulo
+        - estado
+        - sla_horas
+      properties:
+        id:
+          type: integer
+          example: 1
+        titulo:
+          type: string
+          example: Sin servicio de internet en el sector sur
+        estado:
+          $ref: "#/components/schemas/EstadoTicket"
+        tecnico_id:
+          type: integer
+          nullable: true
+          example: 1
+        sla_horas:
+          type: integer
+          example: 8
+
+    TicketDetalle:
+      allOf:
+        - $ref: "#/components/schemas/Ticket"
+        - type: object
+          properties:
+            tecnico:
+              nullable: true
+              allOf:
+                - $ref: "#/components/schemas/Tecnico"
+            aviso:
+              type: string
+              example: sin asignar
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          example: Token JWT requerido o invalido
+        detalle:
+          type: string
+
+    DegradedErrorResponse:
+      type: object
+      required:
+        - error
+        - reintentar
+        - incidencia_id
+      properties:
+        error:
+          type: string
+          example: el servicio de tecnicos no esta disponible
+        detalle:
+          type: string
+        reintentar:
+          type: boolean
+          example: true
+        incidencia_id:
+          type: integer
+          example: 1
+        circuit_breaker_estado:
+          type: string
+          enum: [CERRADO, ABIERTO, SEMI_ABIERTO]
