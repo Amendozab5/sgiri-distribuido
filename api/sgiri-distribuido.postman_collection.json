@@ -1,330 +1,242 @@
 {
   "info": {
-    "_postman_id": "a7f3c1e2-8b94-4d12-9c33-112233445566",
-    "name": "SGIRI Distribuido - E2",
-    "description": "Colección de pruebas para el API Gateway y microservicios de SGIRI Distribuido (E2). Usa variables baseUrl y token.",
+    "name": "SGIRI Distribuido — E2",
+    "description": "Colección de la POC Java + Python. Usa las variables host, baseUrl, token, username y password. El login guarda el token y la creación del ticket guarda ticketId y ticketNumber.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://localhost:8080",
-      "type": "string"
-    },
-    {
-      "key": "token",
-      "value": "",
-      "type": "string"
-    }
+    { "key": "host", "value": "http://localhost:8080" },
+    { "key": "baseUrl", "value": "http://localhost:8080/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "username", "value": "agente01@sgiri.example" },
+    { "key": "password", "value": "Clave-Demo-2026" },
+    { "key": "ticketId", "value": "" },
+    { "key": "ticketNumber", "value": "" },
+    { "key": "clientId", "value": "" },
+    { "key": "technicianId", "value": "" }
   ],
   "item": [
     {
-      "name": "1. Health Check (Gateway y Servicios)",
+      "name": "01 · Health del gateway",
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/actuator/health",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "actuator",
-            "health"
-          ]
-        }
-      },
-      "response": []
+        "url": "{{host}}/health"
+      }
     },
     {
-      "name": "2. Auth - Login (obtener JWT)",
+      "name": "02 · Login",
       "event": [
         {
           "listen": "test",
           "script": {
+            "type": "text/javascript",
             "exec": [
-              "pm.test('Login exitoso (200)', function () {",
-              "    pm.response.to.have.status(200);",
-              "    var jsonData = pm.response.json();",
-              "    var jwt = jsonData.access_token || jsonData.token;",
-              "    pm.expect(jwt).to.be.a('string');",
-              "    pm.collectionVariables.set('token', jwt);",
-              "});"
-            ],
-            "type": "text/javascript"
+              "const data = pm.response.json();",
+              "if (data.accessToken) { pm.collectionVariables.set('token', data.accessToken); }",
+              "pm.test('200 y token', () => { pm.response.to.have.status(200); pm.expect(data.accessToken).to.be.a('string'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "03 · Mi usuario",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/auth/me"
+      }
+    },
+    {
+      "name": "04 · Técnicos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "if (data.data && data.data.length) { pm.collectionVariables.set('technicianId', data.data[0].id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/technicians"
+      }
+    },
+    {
+      "name": "05 · Clientes",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const data = pm.response.json();",
+              "if (data.data && data.data.length) { pm.collectionVariables.set('clientId', data.data[0].id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/clients"
+      }
+    },
+    {
+      "name": "06 · Crear ticket",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const ticket = pm.response.json();",
+              "pm.collectionVariables.set('ticketId', ticket.id);",
+              "pm.collectionVariables.set('ticketNumber', ticket.number);",
+              "pm.test('201', () => pm.response.to.have.status(201));"
+            ]
           }
         }
       ],
       "request": {
         "method": "POST",
         "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Idempotency-Key", "value": "poc-postman-001" }
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"username\": \"agente01\",\n  \"password\": \"demo-password\"\n}"
+          "raw": "{\n  \"title\": \"Sin servicio de internet en el sector sur\",\n  \"description\": \"El cliente reporta corte total desde las 08:10.\",\n  \"clientId\": \"{{clientId}}\",\n  \"priority\": \"ALTA\",\n  \"category\": \"FIBRA\"\n}"
         },
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/auth/login",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "auth",
-            "login"
-          ]
-        }
-      },
-      "response": []
+        "url": "{{baseUrl}}/tickets"
+      }
     },
     {
-      "name": "3. Tecnicos - Listar disponibles (con token)",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Respuesta 200 con lista de tecnicos', function () {",
-              "    pm.response.to.have.status(200);",
-              "});"
-            ],
-            "type": "text/javascript"
-          }
-        }
-      ],
+      "name": "07 · Consultar ticket",
       "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{token}}",
-              "type": "string"
-            }
-          ]
-        },
         "method": "GET",
-        "header": [
-          {
-            "key": "X-Correlation-Id",
-            "value": "postman-e2-001"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/tecnicos?disponible=true",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "tecnicos"
-          ],
-          "query": [
-            {
-              "key": "disponible",
-              "value": "true"
-            }
-          ]
-        }
-      },
-      "response": []
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/tickets/{{ticketId}}"
+      }
     },
     {
-      "name": "4. Tickets - Consultar por ID (con token)",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Respuesta 200 o 503 degradado', function () {",
-              "    pm.expect(pm.response.code).to.be.oneOf([200, 503]);",
-              "});",
-              "pm.test('Propaga X-Correlation-Id', function () {",
-              "    pm.response.to.have.header('X-Correlation-Id');",
-              "});"
-            ],
-            "type": "text/javascript"
-          }
-        }
-      ],
+      "name": "08 · Asignar técnico",
       "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{token}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "GET",
-        "header": [
-          {
-            "key": "X-Correlation-Id",
-            "value": "postman-e2-002"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/tickets/1",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "tickets",
-            "1"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "5. Tickets - Consultar sin token (401 esperado)",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "pm.test('Rechaza peticion sin token con 401', function () {",
-              "    pm.response.to.have.status(401);",
-              "});"
-            ],
-            "type": "text/javascript"
-          }
-        }
-      ],
-      "request": {
-        "auth": {
-          "type": "noauth"
-        },
-        "method": "GET",
-        "header": [
-          {
-            "key": "X-Correlation-Id",
-            "value": "postman-e2-003"
-          }
-        ],
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/tickets/1",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "tickets",
-            "1"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "6. Tickets - Crear incidencia (con token)",
-      "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{token}}",
-              "type": "string"
-            }
-          ]
-        },
         "method": "POST",
         "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "X-Correlation-Id",
-            "value": "postman-e2-004"
-          }
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"titulo\": \"Caida de enlace de fibra en sector norte\",\n  \"sla_horas\": 6,\n  \"tecnico_id\": 2\n}"
+          "raw": "{\n  \"technicianId\": \"{{technicianId}}\",\n  \"expectedVersion\": 1,\n  \"reason\": \"Zona sur\"\n}"
         },
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/tickets",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "tickets"
-          ]
-        }
-      },
-      "response": []
+        "url": "{{baseUrl}}/tickets/{{ticketId}}/assign"
+      }
     },
     {
-      "name": "7. Tickets - Transicion de estado invalida (409 esperado)",
+      "name": "09 · Cambiar a EN_PROCESO",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"EN_PROCESO\",\n  \"expectedVersion\": 2\n}"
+        },
+        "url": "{{baseUrl}}/tickets/{{ticketId}}/status"
+      }
+    },
+    {
+      "name": "10 · Transición inválida (409)",
       "event": [
         {
           "listen": "test",
           "script": {
-            "exec": [
-              "pm.test('Rechaza transicion invalida con 409 Conflict', function () {",
-              "    pm.response.to.have.status(409);",
-              "});"
-            ],
-            "type": "text/javascript"
+            "type": "text/javascript",
+            "exec": ["pm.test('409', () => pm.response.to.have.status(409));"]
           }
         }
       ],
       "request": {
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{token}}",
-              "type": "string"
-            }
-          ]
-        },
-        "method": "PATCH",
+        "method": "POST",
         "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "X-Correlation-Id",
-            "value": "postman-e2-005"
-          }
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"estado\": \"cerrada\",\n  \"nota\": \"Intento directo sin pasar por resuelta\"\n}"
+          "raw": "{\n  \"status\": \"CERRADO\",\n  \"expectedVersion\": 3\n}"
         },
-        "url": {
-          "raw": "{{baseUrl}}/api/v1/tickets/3/estado",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "v1",
-            "tickets",
-            "3",
-            "estado"
-          ]
+        "url": "{{baseUrl}}/tickets/{{ticketId}}/status"
+      }
+    },
+    {
+      "name": "11 · Consulta pública",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/public/tickets/{{ticketNumber}}"
+      }
+    },
+    {
+      "name": "12 · Notificaciones",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/notifications"
+      }
+    },
+    {
+      "name": "13 · Analítica (Python)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/analytics/tickets?from=2026-12-01&to=2026-12-05"
+      }
+    },
+    {
+      "name": "14 · Documento demo (Python)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/documents/demo"
+      }
+    },
+    {
+      "name": "15 · Sin token (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('401', () => pm.response.to.have.status(401));"]
+          }
         }
-      },
-      "response": []
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/tickets"
+      }
     }
   ]
 }
