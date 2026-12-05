@@ -1,0 +1,2402 @@
+{
+  "info": {
+    "_postman_id": "b8e4d2f1-9c05-4e23-8d44-223344556677",
+    "name": "SGIRI Distribuido - svc-incidencias (v1)",
+    "description": "Colección de pruebas del microservicio principal svc-incidencias (SGIRI Distribuido) alineada 1:1 con docs/api/openapi.yaml. Utiliza las variables de entorno base_url y token.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "1. Listar tickets paginados (GET /api/v1/tickets)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Correlation-Id",
+            "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets?page=1&limit=10&estado=ASIGNADO&zona=Quevedo centro&tecnicoId=1&fechaDesde=2026-12-01",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "10"
+            },
+            {
+              "key": "estado",
+              "value": "ASIGNADO"
+            },
+            {
+              "key": "zona",
+              "value": "Quevedo centro"
+            },
+            {
+              "key": "tecnicoId",
+              "value": "1"
+            },
+            {
+              "key": "fechaDesde",
+              "value": "2026-12-01"
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "200 OK - Listado paginado",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets?page=1&limit=10&estado=ASIGNADO&zona=Quevedo centro&tecnicoId=1&fechaDesde=2026-12-01",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "estado",
+                  "value": "ASIGNADO"
+                },
+                {
+                  "key": "zona",
+                  "value": "Quevedo centro"
+                },
+                {
+                  "key": "tecnicoId",
+                  "value": "1"
+                },
+                {
+                  "key": "fechaDesde",
+                  "value": "2026-12-01"
+                }
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"items\": [\n    {\n      \"id\": 104,\n      \"numeroTicket\": \"INC-2026-0104\",\n      \"clienteCedula\": \"1205489321\",\n      \"clienteNombre\": \"Carlos Andrés Mendoza\",\n      \"clienteCorreo\": \"cmendoza@ejemplo.ec\",\n      \"clienteTelefono\": \"0994123456\",\n      \"zona\": \"Quevedo centro\",\n      \"direccionReferencia\": \"Av. 7 de Octubre y Calle Sexta, edificio esquinero\",\n      \"tipoFalla\": \"FIBRA\",\n      \"prioridad\": \"ALTA\",\n      \"estado\": \"ASIGNADO\",\n      \"titulo\": \"Corte total de fibra óptica en sector sur\",\n      \"descripcion\": \"El router ONT presenta luz LOS en rojo de forma continua desde las 08:30.\",\n      \"tecnicoId\": 1,\n      \"tecnicoNombre\": \"Luis Vera\",\n      \"slaHoras\": 4,\n      \"slaVencimientoEn\": \"2026-12-05T13:12:00Z\",\n      \"creadoEn\": \"2026-12-05T09:12:00Z\",\n      \"actualizadoEn\": \"2026-12-05T09:20:00Z\"\n    }\n  ],\n  \"pagination\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"totalItems\": 24,\n    \"totalPages\": 3,\n    \"hasNext\": true,\n    \"hasPrev\": false\n  }\n}"
+        },
+        {
+          "name": "400 Bad Request - Paginacion invalida",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets?page=1&limit=100",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "100"
+                }
+              ]
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"message\": \"Los parámetros de consulta contienen valores inválidos.\",\n  \"path\": \"/api/v1/tickets\",\n  \"correlationId\": \"7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b\",\n  \"details\": [\n    {\n      \"field\": \"limit\",\n      \"issue\": \"El valor máximo permitido para limit es 50.\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "401 Unauthorized - Sin token JWT",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets?page=1&limit=10&estado=ASIGNADO&zona=Quevedo centro&tecnicoId=1&fechaDesde=2026-12-01",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "estado",
+                  "value": "ASIGNADO"
+                },
+                {
+                  "key": "zona",
+                  "value": "Quevedo centro"
+                },
+                {
+                  "key": "tecnicoId",
+                  "value": "1"
+                },
+                {
+                  "key": "fechaDesde",
+                  "value": "2026-12-01"
+                }
+              ]
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "9d12e3f4-1122-4a33-9b44-556677889900"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"message\": \"Se requiere un token Bearer JWT válido para acceder a este recurso.\",\n  \"path\": \"/api/v1/tickets\",\n  \"correlationId\": \"9d12e3f4-1122-4a33-9b44-556677889900\"\n}"
+        },
+        {
+          "name": "404 Not Found - Tecnico sin registros",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets?tecnicoId=999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets"
+              ],
+              "query": [
+                {
+                  "key": "tecnicoId",
+                  "value": "999"
+                }
+              ]
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 404,\n  \"error\": \"Not Found\",\n  \"message\": \"No se encontraron tickets asociados al técnico 999.\",\n  \"path\": \"/api/v1/tickets\",\n  \"correlationId\": \"7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b\"\n}"
+        },
+        {
+          "name": "500 Internal Server Error",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets?page=1&limit=10&estado=ASIGNADO&zona=Quevedo centro&tecnicoId=1&fechaDesde=2026-12-01",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "estado",
+                  "value": "ASIGNADO"
+                },
+                {
+                  "key": "zona",
+                  "value": "Quevedo centro"
+                },
+                {
+                  "key": "tecnicoId",
+                  "value": "1"
+                },
+                {
+                  "key": "fechaDesde",
+                  "value": "2026-12-01"
+                }
+              ]
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "a1b2c3d4-e5f6-4789-9012-3456789abcde"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 500,\n  \"error\": \"Internal Server Error\",\n  \"message\": \"Ocurrió un error interno inesperado al procesar el ticket.\",\n  \"path\": \"/api/v1/tickets\",\n  \"correlationId\": \"a1b2c3d4-e5f6-4789-9012-3456789abcde\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "2. Registrar ticket (POST /api/v1/tickets)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "X-Correlation-Id",
+            "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+            "type": "text"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "550e8400-e29b-41d4-a716-446655440000",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"clienteCedula\": \"1205489321\",\n  \"clienteNombre\": \"Carlos Andrés Mendoza\",\n  \"clienteCorreo\": \"cmendoza@ejemplo.ec\",\n  \"clienteTelefono\": \"0994123456\",\n  \"zona\": \"Quevedo centro\",\n  \"direccionReferencia\": \"Av. 7 de Octubre y Calle Sexta, edificio esquinero\",\n  \"tipoFalla\": \"FIBRA\",\n  \"prioridad\": \"ALTA\",\n  \"titulo\": \"Corte total de fibra óptica en sector sur\",\n  \"descripcion\": \"El router ONT presenta luz LOS en rojo de forma continua desde las 08:30.\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "201 Created - Ticket registrado",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "550e8400-e29b-41d4-a716-446655440000",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteCedula\": \"1205489321\",\n  \"clienteNombre\": \"Carlos Andrés Mendoza\",\n  \"clienteCorreo\": \"cmendoza@ejemplo.ec\",\n  \"clienteTelefono\": \"0994123456\",\n  \"zona\": \"Quevedo centro\",\n  \"direccionReferencia\": \"Av. 7 de Octubre y Calle Sexta, edificio esquinero\",\n  \"tipoFalla\": \"FIBRA\",\n  \"prioridad\": \"ALTA\",\n  \"titulo\": \"Corte total de fibra óptica en sector sur\",\n  \"descripcion\": \"El router ONT presenta luz LOS en rojo de forma continua desde las 08:30.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets"
+              ]
+            }
+          },
+          "status": "Created",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b"
+            },
+            {
+              "key": "Location",
+              "value": "/api/v1/tickets/104"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": 104,\n  \"numeroTicket\": \"INC-2026-0104\",\n  \"clienteCedula\": \"1205489321\",\n  \"clienteNombre\": \"Carlos Andrés Mendoza\",\n  \"clienteCorreo\": \"cmendoza@ejemplo.ec\",\n  \"clienteTelefono\": \"0994123456\",\n  \"zona\": \"Quevedo centro\",\n  \"direccionReferencia\": \"Av. 7 de Octubre y Calle Sexta, edificio esquinero\",\n  \"tipoFalla\": \"FIBRA\",\n  \"prioridad\": \"ALTA\",\n  \"estado\": \"ABIERTO\",\n  \"titulo\": \"Corte total de fibra óptica en sector sur\",\n  \"descripcion\": \"El router ONT presenta luz LOS en rojo de forma continua desde las 08:30.\",\n  \"tecnicoId\": null,\n  \"tecnicoNombre\": null,\n  \"slaHoras\": 4,\n  \"slaVencimientoEn\": \"2026-12-05T13:12:00Z\",\n  \"creadoEn\": \"2026-12-05T09:12:00Z\",\n  \"actualizadoEn\": \"2026-12-05T09:12:00Z\"\n}"
+        },
+        {
+          "name": "400 Bad Request - Error de validacion",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "550e8400-e29b-41d4-a716-446655440000",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteCedula\": \"1205489321\",\n  \"clienteNombre\": \"Carlos Andrés Mendoza\",\n  \"clienteCorreo\": \"correo-invalido\",\n  \"clienteTelefono\": \"0994123456\",\n  \"zona\": \"Quevedo centro\",\n  \"direccionReferencia\": \"Av. 7 de Octubre y Calle Sexta, edificio esquinero\",\n  \"tipoFalla\": \"FIBRA\",\n  \"prioridad\": \"ALTA\",\n  \"titulo\": \"Corte total de fibra óptica en sector sur\",\n  \"descripcion\": \"Corta\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets"
+              ]
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "2b91c4e0-4c11-4d22-8f12-9a8b7c6d5e4f"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"message\": \"Error de validación en los datos del ticket.\",\n  \"path\": \"/api/v1/tickets\",\n  \"correlationId\": \"2b91c4e0-4c11-4d22-8f12-9a8b7c6d5e4f\",\n  \"details\": [\n    {\n      \"field\": \"descripcion\",\n      \"issue\": \"La descripción de la falla es obligatoria y debe tener al menos 10 caracteres.\"\n    },\n    {\n      \"field\": \"clienteCorreo\",\n      \"issue\": \"El formato del correo electrónico no es válido.\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "401 Unauthorized - Sin token JWT",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "550e8400-e29b-41d4-a716-446655440000",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteCedula\": \"1205489321\",\n  \"clienteNombre\": \"Carlos Andrés Mendoza\",\n  \"clienteCorreo\": \"cmendoza@ejemplo.ec\",\n  \"clienteTelefono\": \"0994123456\",\n  \"zona\": \"Quevedo centro\",\n  \"direccionReferencia\": \"Av. 7 de Octubre y Calle Sexta, edificio esquinero\",\n  \"tipoFalla\": \"FIBRA\",\n  \"prioridad\": \"ALTA\",\n  \"titulo\": \"Corte total de fibra óptica en sector sur\",\n  \"descripcion\": \"El router ONT presenta luz LOS en rojo de forma continua desde las 08:30.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets"
+              ]
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "9d12e3f4-1122-4a33-9b44-556677889900"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"message\": \"Se requiere un token Bearer JWT válido para acceder a este recurso.\",\n  \"path\": \"/api/v1/tickets\",\n  \"correlationId\": \"9d12e3f4-1122-4a33-9b44-556677889900\"\n}"
+        },
+        {
+          "name": "404 Not Found - Cliente no registrado",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "550e8400-e29b-41d4-a716-446655440000",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteCedula\": \"1209999999\",\n  \"clienteNombre\": \"Carlos Andrés Mendoza\",\n  \"clienteCorreo\": \"cmendoza@ejemplo.ec\",\n  \"clienteTelefono\": \"0994123456\",\n  \"zona\": \"Quevedo centro\",\n  \"direccionReferencia\": \"Av. 7 de Octubre y Calle Sexta, edificio esquinero\",\n  \"tipoFalla\": \"FIBRA\",\n  \"prioridad\": \"ALTA\",\n  \"titulo\": \"Corte total de fibra óptica en sector sur\",\n  \"descripcion\": \"El router ONT presenta luz LOS en rojo de forma continua desde las 08:30.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets"
+              ]
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "2b91c4e0-4c11-4d22-8f12-9a8b7c6d5e4f"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 404,\n  \"error\": \"Not Found\",\n  \"message\": \"No existe un cliente registrado con la cédula 1209999999.\",\n  \"path\": \"/api/v1/tickets\",\n  \"correlationId\": \"2b91c4e0-4c11-4d22-8f12-9a8b7c6d5e4f\"\n}"
+        },
+        {
+          "name": "500 Internal Server Error",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "550e8400-e29b-41d4-a716-446655440000",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteCedula\": \"1205489321\",\n  \"clienteNombre\": \"Carlos Andrés Mendoza\",\n  \"clienteCorreo\": \"cmendoza@ejemplo.ec\",\n  \"clienteTelefono\": \"0994123456\",\n  \"zona\": \"Quevedo centro\",\n  \"direccionReferencia\": \"Av. 7 de Octubre y Calle Sexta, edificio esquinero\",\n  \"tipoFalla\": \"FIBRA\",\n  \"prioridad\": \"ALTA\",\n  \"titulo\": \"Corte total de fibra óptica en sector sur\",\n  \"descripcion\": \"El router ONT presenta luz LOS en rojo de forma continua desde las 08:30.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets"
+              ]
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "a1b2c3d4-e5f6-4789-9012-3456789abcde"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 500,\n  \"error\": \"Internal Server Error\",\n  \"message\": \"Ocurrió un error interno inesperado al procesar el ticket.\",\n  \"path\": \"/api/v1/tickets\",\n  \"correlationId\": \"a1b2c3d4-e5f6-4789-9012-3456789abcde\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "3. Consultar ticket por ID (GET /api/v1/tickets/:ticketId)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Correlation-Id",
+            "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets/:ticketId",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            ":ticketId"
+          ],
+          "variable": [
+            {
+              "key": "ticketId",
+              "value": "104"
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "200 OK - Detalle con tecnico",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets/:ticketId",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                ":ticketId"
+              ],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": "104"
+                }
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": 104,\n  \"numeroTicket\": \"INC-2026-0104\",\n  \"clienteCedula\": \"1205489321\",\n  \"clienteNombre\": \"Carlos Andrés Mendoza\",\n  \"clienteCorreo\": \"cmendoza@ejemplo.ec\",\n  \"clienteTelefono\": \"0994123456\",\n  \"zona\": \"Quevedo centro\",\n  \"direccionReferencia\": \"Av. 7 de Octubre y Calle Sexta, edificio esquinero\",\n  \"tipoFalla\": \"FIBRA\",\n  \"prioridad\": \"ALTA\",\n  \"estado\": \"ASIGNADO\",\n  \"titulo\": \"Corte total de fibra óptica en sector sur\",\n  \"descripcion\": \"El router ONT presenta luz LOS en rojo de forma continua desde las 08:30.\",\n  \"tecnicoId\": 1,\n  \"tecnicoNombre\": \"Luis Vera\",\n  \"slaHoras\": 4,\n  \"slaVencimientoEn\": \"2026-12-05T13:12:00Z\",\n  \"creadoEn\": \"2026-12-05T09:12:00Z\",\n  \"actualizadoEn\": \"2026-12-05T09:20:00Z\",\n  \"notaCierre\": null,\n  \"tecnicoDetalle\": {\n    \"id\": 1,\n    \"nombre\": \"Luis Vera\",\n    \"zona\": \"Quevedo centro\",\n    \"disponible\": true,\n    \"casosAbiertos\": 2\n  }\n}"
+        },
+        {
+          "name": "400 Bad Request - ID invalido",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets/:ticketId",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                ":ticketId"
+              ],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": "abc"
+                }
+              ]
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "3c4d5e6f-1111-4222-8333-444455556666"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"message\": \"El identificador del ticket debe ser un entero positivo.\",\n  \"path\": \"/api/v1/tickets/abc\",\n  \"correlationId\": \"3c4d5e6f-1111-4222-8333-444455556666\"\n}"
+        },
+        {
+          "name": "401 Unauthorized - Sin token JWT",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets/:ticketId",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                ":ticketId"
+              ],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": "104"
+                }
+              ]
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "9d12e3f4-1122-4a33-9b44-556677889900"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"message\": \"Se requiere un token Bearer JWT válido para acceder a este recurso.\",\n  \"path\": \"/api/v1/tickets\",\n  \"correlationId\": \"9d12e3f4-1122-4a33-9b44-556677889900\"\n}"
+        },
+        {
+          "name": "404 Not Found - Ticket inexistente",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets/:ticketId",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                ":ticketId"
+              ],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": "999"
+                }
+              ]
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "3c4d5e6f-1111-4222-8333-444455556666"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 404,\n  \"error\": \"Not Found\",\n  \"message\": \"El ticket 999 no existe.\",\n  \"path\": \"/api/v1/tickets/999\",\n  \"correlationId\": \"3c4d5e6f-1111-4222-8333-444455556666\"\n}"
+        },
+        {
+          "name": "500 Internal Server Error",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets/:ticketId",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                ":ticketId"
+              ],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": "104"
+                }
+              ]
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "a1b2c3d4-e5f6-4789-9012-3456789abcde"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 500,\n  \"error\": \"Internal Server Error\",\n  \"message\": \"Ocurrió un error interno inesperado al procesar el ticket.\",\n  \"path\": \"/api/v1/tickets\",\n  \"correlationId\": \"a1b2c3d4-e5f6-4789-9012-3456789abcde\"\n}"
+        },
+        {
+          "name": "503 Service Unavailable - Degradacion controlada",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets/:ticketId",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                ":ticketId"
+              ],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": "104"
+                }
+              ]
+            }
+          },
+          "status": "Service Unavailable",
+          "code": 503,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "3c4d5e6f-1111-4222-8333-444455556666"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 503,\n  \"error\": \"Service Unavailable\",\n  \"message\": \"El servicio de técnicos no está disponible temporalmente; intente nuevamente.\",\n  \"path\": \"/api/v1/tickets/104\",\n  \"correlationId\": \"3c4d5e6f-1111-4222-8333-444455556666\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "4. Actualizar ticket (PUT /api/v1/tickets/:ticketId)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "X-Correlation-Id",
+            "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"clienteTelefono\": \"0994123456\",\n  \"zona\": \"Quevedo centro\",\n  \"direccionReferencia\": \"Av. 7 de Octubre y Calle Sexta, segundo piso\",\n  \"tipoFalla\": \"FIBRA\",\n  \"prioridad\": \"ALTA\",\n  \"titulo\": \"Corte total de fibra óptica en sector sur (actualizado)\",\n  \"descripcion\": \"Se confirma daño en acometida externa tras verificación telefónica.\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets/:ticketId",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            ":ticketId"
+          ],
+          "variable": [
+            {
+              "key": "ticketId",
+              "value": "104"
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "200 OK - Ticket actualizado",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteTelefono\": \"0994123456\",\n  \"zona\": \"Quevedo centro\",\n  \"direccionReferencia\": \"Av. 7 de Octubre y Calle Sexta, segundo piso\",\n  \"tipoFalla\": \"FIBRA\",\n  \"prioridad\": \"ALTA\",\n  \"titulo\": \"Corte total de fibra óptica en sector sur (actualizado)\",\n  \"descripcion\": \"Se confirma daño en acometida externa tras verificación telefónica.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets/:ticketId",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                ":ticketId"
+              ],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": "104"
+                }
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": 104,\n  \"numeroTicket\": \"INC-2026-0104\",\n  \"clienteCedula\": \"1205489321\",\n  \"clienteNombre\": \"Carlos Andrés Mendoza\",\n  \"clienteCorreo\": \"cmendoza@ejemplo.ec\",\n  \"clienteTelefono\": \"0994123456\",\n  \"zona\": \"Quevedo centro\",\n  \"direccionReferencia\": \"Av. 7 de Octubre y Calle Sexta, segundo piso\",\n  \"tipoFalla\": \"FIBRA\",\n  \"prioridad\": \"ALTA\",\n  \"estado\": \"ABIERTO\",\n  \"titulo\": \"Corte total de fibra óptica en sector sur (actualizado)\",\n  \"descripcion\": \"Se confirma daño en acometida externa tras verificación telefónica.\",\n  \"tecnicoId\": null,\n  \"tecnicoNombre\": null,\n  \"slaHoras\": 4,\n  \"slaVencimientoEn\": \"2026-12-05T13:12:00Z\",\n  \"creadoEn\": \"2026-12-05T09:12:00Z\",\n  \"actualizadoEn\": \"2026-12-05T09:18:00Z\"\n}"
+        },
+        {
+          "name": "400 Bad Request - Prioridad invalida",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteTelefono\": \"0994123456\",\n  \"zona\": \"Quevedo centro\",\n  \"direccionReferencia\": \"Av. 7 de Octubre y Calle Sexta, segundo piso\",\n  \"tipoFalla\": \"FIBRA\",\n  \"prioridad\": \"URGENTE\",\n  \"titulo\": \"Corte total de fibra óptica en sector sur (actualizado)\",\n  \"descripcion\": \"Se confirma daño en acometida externa tras verificación telefónica.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets/:ticketId",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                ":ticketId"
+              ],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": "104"
+                }
+              ]
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "4d5e6f7a-2222-4333-9444-555566667777"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"message\": \"Error de validación al actualizar el ticket.\",\n  \"path\": \"/api/v1/tickets/104\",\n  \"correlationId\": \"4d5e6f7a-2222-4333-9444-555566667777\",\n  \"details\": [\n    {\n      \"field\": \"prioridad\",\n      \"issue\": \"La prioridad debe ser CRITICA, ALTA, MEDIA o BAJA.\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "401 Unauthorized - Sin token JWT",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteTelefono\": \"0994123456\",\n  \"zona\": \"Quevedo centro\",\n  \"direccionReferencia\": \"Av. 7 de Octubre y Calle Sexta, segundo piso\",\n  \"tipoFalla\": \"FIBRA\",\n  \"prioridad\": \"ALTA\",\n  \"titulo\": \"Corte total de fibra óptica en sector sur (actualizado)\",\n  \"descripcion\": \"Se confirma daño en acometida externa tras verificación telefónica.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets/:ticketId",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                ":ticketId"
+              ],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": "104"
+                }
+              ]
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "9d12e3f4-1122-4a33-9b44-556677889900"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"message\": \"Se requiere un token Bearer JWT válido para acceder a este recurso.\",\n  \"path\": \"/api/v1/tickets\",\n  \"correlationId\": \"9d12e3f4-1122-4a33-9b44-556677889900\"\n}"
+        },
+        {
+          "name": "404 Not Found - Ticket inexistente",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteTelefono\": \"0994123456\",\n  \"zona\": \"Quevedo centro\",\n  \"direccionReferencia\": \"Av. 7 de Octubre y Calle Sexta, segundo piso\",\n  \"tipoFalla\": \"FIBRA\",\n  \"prioridad\": \"ALTA\",\n  \"titulo\": \"Corte total de fibra óptica en sector sur (actualizado)\",\n  \"descripcion\": \"Se confirma daño en acometida externa tras verificación telefónica.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets/:ticketId",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                ":ticketId"
+              ],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": "999"
+                }
+              ]
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "4d5e6f7a-2222-4333-9444-555566667777"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 404,\n  \"error\": \"Not Found\",\n  \"message\": \"El ticket 999 no existe.\",\n  \"path\": \"/api/v1/tickets/999\",\n  \"correlationId\": \"4d5e6f7a-2222-4333-9444-555566667777\"\n}"
+        },
+        {
+          "name": "500 Internal Server Error",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clienteTelefono\": \"0994123456\",\n  \"zona\": \"Quevedo centro\",\n  \"direccionReferencia\": \"Av. 7 de Octubre y Calle Sexta, segundo piso\",\n  \"tipoFalla\": \"FIBRA\",\n  \"prioridad\": \"ALTA\",\n  \"titulo\": \"Corte total de fibra óptica en sector sur (actualizado)\",\n  \"descripcion\": \"Se confirma daño en acometida externa tras verificación telefónica.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets/:ticketId",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                ":ticketId"
+              ],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": "104"
+                }
+              ]
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "a1b2c3d4-e5f6-4789-9012-3456789abcde"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 500,\n  \"error\": \"Internal Server Error\",\n  \"message\": \"Ocurrió un error interno inesperado al procesar el ticket.\",\n  \"path\": \"/api/v1/tickets\",\n  \"correlationId\": \"a1b2c3d4-e5f6-4789-9012-3456789abcde\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "5. Asignar o reasignar tecnico (PATCH /api/v1/tickets/:ticketId/asignacion)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "X-Correlation-Id",
+            "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"tecnicoId\": 1,\n  \"motivoReasignacion\": \"Reasignado por cercanía geográfica al sector Quevedo centro.\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets/:ticketId/asignacion",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            ":ticketId",
+            "asignacion"
+          ],
+          "variable": [
+            {
+              "key": "ticketId",
+              "value": "104"
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "200 OK - Tecnico asignado",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tecnicoId\": 1,\n  \"motivoReasignacion\": \"Reasignado por cercanía geográfica al sector Quevedo centro.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets/:ticketId/asignacion",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                ":ticketId",
+                "asignacion"
+              ],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": "104"
+                }
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": 104,\n  \"numeroTicket\": \"INC-2026-0104\",\n  \"clienteCedula\": \"1205489321\",\n  \"clienteNombre\": \"Carlos Andrés Mendoza\",\n  \"clienteCorreo\": \"cmendoza@ejemplo.ec\",\n  \"clienteTelefono\": \"0994123456\",\n  \"zona\": \"Quevedo centro\",\n  \"direccionReferencia\": \"Av. 7 de Octubre y Calle Sexta, edificio esquinero\",\n  \"tipoFalla\": \"FIBRA\",\n  \"prioridad\": \"ALTA\",\n  \"estado\": \"ASIGNADO\",\n  \"titulo\": \"Corte total de fibra óptica en sector sur\",\n  \"descripcion\": \"El router ONT presenta luz LOS en rojo de forma continua desde las 08:30.\",\n  \"tecnicoId\": 1,\n  \"tecnicoNombre\": \"Luis Vera\",\n  \"slaHoras\": 4,\n  \"slaVencimientoEn\": \"2026-12-05T13:12:00Z\",\n  \"creadoEn\": \"2026-12-05T09:12:00Z\",\n  \"actualizadoEn\": \"2026-12-05T09:20:00Z\"\n}"
+        },
+        {
+          "name": "400 Bad Request - tecnicoId invalido",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tecnicoId\": 0\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets/:ticketId/asignacion",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                ":ticketId",
+                "asignacion"
+              ],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": "104"
+                }
+              ]
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "5e6f7a8b-3333-4444-8555-666677778888"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"message\": \"Error de validación en la asignación del técnico.\",\n  \"path\": \"/api/v1/tickets/104/asignacion\",\n  \"correlationId\": \"5e6f7a8b-3333-4444-8555-666677778888\",\n  \"details\": [\n    {\n      \"field\": \"tecnicoId\",\n      \"issue\": \"El identificador del técnico debe ser un entero positivo.\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "401 Unauthorized - Sin token JWT",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tecnicoId\": 1,\n  \"motivoReasignacion\": \"Reasignado por cercanía geográfica al sector Quevedo centro.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets/:ticketId/asignacion",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                ":ticketId",
+                "asignacion"
+              ],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": "104"
+                }
+              ]
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "9d12e3f4-1122-4a33-9b44-556677889900"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"message\": \"Se requiere un token Bearer JWT válido para acceder a este recurso.\",\n  \"path\": \"/api/v1/tickets\",\n  \"correlationId\": \"9d12e3f4-1122-4a33-9b44-556677889900\"\n}"
+        },
+        {
+          "name": "404 Not Found - Tecnico inexistente",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tecnicoId\": 99\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets/:ticketId/asignacion",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                ":ticketId",
+                "asignacion"
+              ],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": "104"
+                }
+              ]
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "5e6f7a8b-3333-4444-8555-666677778888"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 404,\n  \"error\": \"Not Found\",\n  \"message\": \"El técnico 99 no existe o no se encuentra activo.\",\n  \"path\": \"/api/v1/tickets/104/asignacion\",\n  \"correlationId\": \"5e6f7a8b-3333-4444-8555-666677778888\"\n}"
+        },
+        {
+          "name": "409 Conflict - Ticket cerrado",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tecnicoId\": 1,\n  \"motivoReasignacion\": \"Reasignado por cercanía geográfica al sector Quevedo centro.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets/:ticketId/asignacion",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                ":ticketId",
+                "asignacion"
+              ],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": "104"
+                }
+              ]
+            }
+          },
+          "status": "Conflict",
+          "code": 409,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "5e6f7a8b-3333-4444-8555-666677778888"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"No es posible reasignar el ticket 104 porque se encuentra en estado CERRADO.\",\n  \"path\": \"/api/v1/tickets/104/asignacion\",\n  \"correlationId\": \"5e6f7a8b-3333-4444-8555-666677778888\"\n}"
+        },
+        {
+          "name": "500 Internal Server Error",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tecnicoId\": 1,\n  \"motivoReasignacion\": \"Reasignado por cercanía geográfica al sector Quevedo centro.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets/:ticketId/asignacion",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                ":ticketId",
+                "asignacion"
+              ],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": "104"
+                }
+              ]
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "a1b2c3d4-e5f6-4789-9012-3456789abcde"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 500,\n  \"error\": \"Internal Server Error\",\n  \"message\": \"Ocurrió un error interno inesperado al procesar el ticket.\",\n  \"path\": \"/api/v1/tickets\",\n  \"correlationId\": \"a1b2c3d4-e5f6-4789-9012-3456789abcde\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "6. Actualizar estado del ticket (PATCH /api/v1/tickets/:ticketId/estado)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "X-Correlation-Id",
+            "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"RESUELTO\",\n  \"notaCierre\": \"Se reemplaza conector SC/APC en caja NAP y se restablece enlace óptico a -18 dBm.\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets/:ticketId/estado",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "tickets",
+            ":ticketId",
+            "estado"
+          ],
+          "variable": [
+            {
+              "key": "ticketId",
+              "value": "104"
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "200 OK - Estado actualizado",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"RESUELTO\",\n  \"notaCierre\": \"Se reemplaza conector SC/APC en caja NAP y se restablece enlace óptico a -18 dBm.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets/:ticketId/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                ":ticketId",
+                "estado"
+              ],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": "104"
+                }
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"id\": 104,\n  \"numeroTicket\": \"INC-2026-0104\",\n  \"clienteCedula\": \"1205489321\",\n  \"clienteNombre\": \"Carlos Andrés Mendoza\",\n  \"clienteCorreo\": \"cmendoza@ejemplo.ec\",\n  \"clienteTelefono\": \"0994123456\",\n  \"zona\": \"Quevedo centro\",\n  \"direccionReferencia\": \"Av. 7 de Octubre y Calle Sexta, edificio esquinero\",\n  \"tipoFalla\": \"FIBRA\",\n  \"prioridad\": \"ALTA\",\n  \"estado\": \"RESUELTO\",\n  \"titulo\": \"Corte total de fibra óptica en sector sur\",\n  \"descripcion\": \"El router ONT presenta luz LOS en rojo de forma continua desde las 08:30.\",\n  \"tecnicoId\": 1,\n  \"tecnicoNombre\": \"Luis Vera\",\n  \"slaHoras\": 4,\n  \"slaVencimientoEn\": \"2026-12-05T13:12:00Z\",\n  \"creadoEn\": \"2026-12-05T09:12:00Z\",\n  \"actualizadoEn\": \"2026-12-05T09:22:00Z\"\n}"
+        },
+        {
+          "name": "400 Bad Request - Falta nota de cierre",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"RESUELTO\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets/:ticketId/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                ":ticketId",
+                "estado"
+              ],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": "104"
+                }
+              ]
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "6f7a8b9c-4444-4555-9666-777788889999"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 400,\n  \"error\": \"Bad Request\",\n  \"message\": \"Error de validación al cambiar el estado del ticket.\",\n  \"path\": \"/api/v1/tickets/104/estado\",\n  \"correlationId\": \"6f7a8b9c-4444-4555-9666-777788889999\",\n  \"details\": [\n    {\n      \"field\": \"notaCierre\",\n      \"issue\": \"La nota de cierre es obligatoria cuando el estado destino es RESUELTO.\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "401 Unauthorized - Sin token JWT",
+          "originalRequest": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"RESUELTO\",\n  \"notaCierre\": \"Se reemplaza conector SC/APC en caja NAP y se restablece enlace óptico a -18 dBm.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets/:ticketId/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                ":ticketId",
+                "estado"
+              ],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": "104"
+                }
+              ]
+            }
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "9d12e3f4-1122-4a33-9b44-556677889900"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 401,\n  \"error\": \"Unauthorized\",\n  \"message\": \"Se requiere un token Bearer JWT válido para acceder a este recurso.\",\n  \"path\": \"/api/v1/tickets\",\n  \"correlationId\": \"9d12e3f4-1122-4a33-9b44-556677889900\"\n}"
+        },
+        {
+          "name": "404 Not Found - Ticket inexistente",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"RESUELTO\",\n  \"notaCierre\": \"Se reemplaza conector SC/APC en caja NAP y se restablece enlace óptico a -18 dBm.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets/:ticketId/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                ":ticketId",
+                "estado"
+              ],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": "999"
+                }
+              ]
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "6f7a8b9c-4444-4555-9666-777788889999"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 404,\n  \"error\": \"Not Found\",\n  \"message\": \"El ticket 999 no existe.\",\n  \"path\": \"/api/v1/tickets/999/estado\",\n  \"correlationId\": \"6f7a8b9c-4444-4555-9666-777788889999\"\n}"
+        },
+        {
+          "name": "409 Conflict - Transicion invalida (RF-11)",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"CERRADO\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets/:ticketId/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                ":ticketId",
+                "estado"
+              ],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": "104"
+                }
+              ]
+            }
+          },
+          "status": "Conflict",
+          "code": 409,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "6f7a8b9c-4444-4555-9666-777788889999"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 409,\n  \"error\": \"Conflict\",\n  \"message\": \"Transición no permitida de ABIERTO a CERRADO; debe pasar por ASIGNADO y RESUELTO.\",\n  \"path\": \"/api/v1/tickets/104/estado\",\n  \"correlationId\": \"6f7a8b9c-4444-4555-9666-777788889999\"\n}"
+        },
+        {
+          "name": "500 Internal Server Error",
+          "originalRequest": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "7f8a9c10-2b3d-4e5f-9a1b-0c1d2e3f4a5b",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"RESUELTO\",\n  \"notaCierre\": \"Se reemplaza conector SC/APC en caja NAP y se restablece enlace óptico a -18 dBm.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/tickets/:ticketId/estado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "tickets",
+                ":ticketId",
+                "estado"
+              ],
+              "variable": [
+                {
+                  "key": "ticketId",
+                  "value": "104"
+                }
+              ]
+            }
+          },
+          "status": "Internal Server Error",
+          "code": 500,
+          "_postman_previewlanguage": "json",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "X-Correlation-Id",
+              "value": "a1b2c3d4-e5f6-4789-9012-3456789abcde"
+            }
+          ],
+          "cookie": [],
+          "body": "{\n  \"timestamp\": \"2026-12-05T09:10:00Z\",\n  \"status\": 500,\n  \"error\": \"Internal Server Error\",\n  \"message\": \"Ocurrió un error interno inesperado al procesar el ticket.\",\n  \"path\": \"/api/v1/tickets\",\n  \"correlationId\": \"a1b2c3d4-e5f6-4789-9012-3456789abcde\"\n}"
+        }
+      ]
+    }
+  ]
+}
