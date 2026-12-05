@@ -132,7 +132,7 @@ Salida esperada: `19/19 comprobaciones OK en contenedores`.
 ## Validar el contrato
 
 ```bash
-pnpm dlx @redocly/cli lint api/openapi.yaml
+npx --yes "@redocly/cli@2.86.0" lint --config .redocly.yaml api/openapi.yaml
 # ..\api\openapi.yaml: validated in 115ms
 # Woohoo! Your API description is valid.
 ```
