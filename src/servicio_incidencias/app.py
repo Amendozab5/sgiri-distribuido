@@ -1,30 +1,35 @@
 """
 Servicio de incidencias (consumidor) - puerto 8082
 
-Esqueleto de TA-PFC-E1. Demuestra la comunicacion sincronica REST/JSON que
-decide el ADR-002: al pedir una incidencia, este servicio consulta al de
-tecnicos y devuelve los datos combinados.
+Demuestra la comunicacion sincronica REST/JSON que decide el ADR-002 con
+mecanismos de resiliencia: timeout explicito, reintentos con espera exponencial
+y circuit breaker.
 
-Si el servicio de tecnicos no responde, responde 503 con un mensaje de
-dominio, no un 500 con la traza: es la mitigacion del riesgo R-03 de
-FORM-AC-01 (el alta no debe romperse porque falle una dependencia).
+Si el servicio de tecnicos no responde o el circuito esta abierto, responde 503
+con un mensaje de dominio, no un 500 con traza (mitigacion de R-03 de FORM-AC-01).
 
 Ejecutar:  python app.py
 Probar:    curl -i http://localhost:8082/api/incidencias/1
 """
 
 import json
+import os
 import uuid
 import urllib.error
 import urllib.request
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-PUERTO = 8082
-URL_TECNICOS = "http://localhost:8081"
-TIEMPO_LIMITE = 2.0  # segundos
+from resiliencia import CircuitBreaker, CircuitoAbiertoError, ejecutar_con_resiliencia
 
-# Datos en memoria: en E1 no hay base de datos.
+PUERTO = int(os.environ.get("PORT", "8082"))
+URL_TECNICOS = os.environ.get("URL_TECNICOS", "http://127.0.0.1:8081")
+TIEMPO_LIMITE = float(os.environ.get("TIMEOUT_TECNICOS", "2.0"))
+MAX_REINTENTOS = int(os.environ.get("MAX_REINTENTOS", "2"))
+
+circuit_breaker_tecnicos = CircuitBreaker(umbral_fallos=3, tiempo_recuperacion=15.0)
+
+# Datos en memoria: en E1/E2 base se mantiene almacenamiento temporal hasta E3.
 INCIDENCIAS = {
     1: {"id": 1, "titulo": "Sin servicio de internet en el sector sur", "estado": "asignada",
         "tecnico_id": 1, "sla_horas": 8},
@@ -35,14 +40,23 @@ INCIDENCIAS = {
 }
 
 
-def consultar_tecnico(tecnico_id, correlacion):
-    """Consulta el servicio de tecnicos con tiempo limite explicito."""
+def _llamar_tecnico_http(tecnico_id, correlacion):
+    """Realiza una peticion HTTP con timeout explicito hacia servicio-tecnicos."""
     peticion = urllib.request.Request(
         f"{URL_TECNICOS}/api/tecnicos/{tecnico_id}",
         headers={"X-Correlation-Id": correlacion, "Accept": "application/json"},
     )
     with urllib.request.urlopen(peticion, timeout=TIEMPO_LIMITE) as respuesta:
         return json.loads(respuesta.read().decode("utf-8"))
+
+
+def consultar_tecnico(tecnico_id, correlacion):
+    """Consulta el servicio de tecnicos protegido con timeout, reintentos y circuit breaker."""
+    return ejecutar_con_resiliencia(
+        lambda: _llamar_tecnico_http(tecnico_id, correlacion),
+        circuit_breaker_tecnicos,
+        max_reintentos=MAX_REINTENTOS,
+    )
 
 
 class Manejador(BaseHTTPRequestHandler):
@@ -61,7 +75,18 @@ class Manejador(BaseHTTPRequestHandler):
         print(f"{datetime.now():%Y-%m-%d %H:%M:%S} [{correlacion}] GET {self.path}", flush=True)
 
         if self.path == "/actuator/health":
-            return self._responder(200, {"status": "UP", "servicio": "servicio-incidencias"}, correlacion)
+            return self._responder(
+                200,
+                {
+                    "status": "UP",
+                    "servicio": "servicio-incidencias",
+                    "circuit_breaker": circuit_breaker_tecnicos.estado_actual(),
+                },
+                correlacion,
+            )
+
+        if self.path == "/api/incidencias":
+            return self._responder(200, list(INCIDENCIAS.values()), correlacion)
 
         if self.path.startswith("/api/incidencias/"):
             try:
@@ -81,12 +106,30 @@ class Manejador(BaseHTTPRequestHandler):
 
             try:
                 respuesta["tecnico"] = consultar_tecnico(incidencia["tecnico_id"], correlacion)
-            except urllib.error.HTTPError as error:
-                # El servicio de tecnicos respondio, pero con un error.
+            except CircuitoAbiertoError as error:
                 return self._responder(
-                    error.code,
-                    {"error": "el servicio de tecnicos rechazo la consulta",
-                     "detalle": error.reason, "incidencia_id": incidencia_id},
+                    503,
+                    {
+                        "error": "el servicio de tecnicos no esta disponible",
+                        "detalle": str(error),
+                        "reintentar": True,
+                        "incidencia_id": incidencia_id,
+                        "circuit_breaker_estado": circuit_breaker_tecnicos.estado_actual()["estado"],
+                    },
+                    correlacion,
+                )
+            except urllib.error.HTTPError as error:
+                # Si es 5xx agoto reintentos; si es 400/404 se propaga directo.
+                codigo = 503 if error.code >= 500 else error.code
+                return self._responder(
+                    codigo,
+                    {
+                        "error": "el servicio de tecnicos rechazo o fallo la consulta",
+                        "detalle": error.reason,
+                        "reintentar": codigo == 503,
+                        "incidencia_id": incidencia_id,
+                        "circuit_breaker_estado": circuit_breaker_tecnicos.estado_actual()["estado"],
+                    },
                     correlacion,
                 )
             except (urllib.error.URLError, TimeoutError, OSError) as error:
@@ -94,9 +137,13 @@ class Manejador(BaseHTTPRequestHandler):
                 # no se rompe la consulta de la incidencia.
                 return self._responder(
                     503,
-                    {"error": "el servicio de tecnicos no esta disponible",
-                     "detalle": str(error), "reintentar": True,
-                     "incidencia_id": incidencia_id},
+                    {
+                        "error": "el servicio de tecnicos no esta disponible",
+                        "detalle": str(error),
+                        "reintentar": True,
+                        "incidencia_id": incidencia_id,
+                        "circuit_breaker_estado": circuit_breaker_tecnicos.estado_actual()["estado"],
+                    },
                     correlacion,
                 )
 
