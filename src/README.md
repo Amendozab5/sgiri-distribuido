@@ -1,70 +1,49 @@
-# `src/` — esqueleto funcional (TA-PFC-E1)
+# `src/` — microservicios de SGIRI Distribuido (E2)
 
-Dos servicios independientes que se comunican por **REST/JSON síncrono**, el mecanismo que decide
-el ADR-002. No tienen lógica de negocio: demuestran que la base técnica distribuida funciona.
+Sistema **políglota por servicio**: Java 21/Spring Boot para el núcleo transaccional y Python
+3.12/FastAPI para analítica y documentos. El contrato OpenAPI y el API Gateway son el acoplamiento;
+ningún servicio importa código de otro.
 
-| Servicio | Puerto | Rol | Archivo |
-|---|---|---|---|
-| `servicio-tecnicos` | 8081 | Proveedor: catálogo y disponibilidad de técnicos | `servicio_tecnicos/app.py` |
-| `servicio-incidencias` | 8082 | Consumidor: consulta al proveedor y devuelve los datos combinados | `servicio_incidencias/app.py` |
+## Servicios
 
-## Por qué Python y no Spring Boot
+| Módulo | Lenguaje | Responsabilidad |
+|---|---|---|
+| `comun` | Java | Librería compartida: JWT RS256, errores `Problem`, correlación, resiliencia, eventos |
+| `svc-identidad` | Java | Login, refresh, logout, usuarios y roles |
+| `svc-incidencias` | Java | Ticket, estados, SLA, asignación, comentarios y consulta pública |
+| `svc-directorio` | Java | Técnicos, clientes, sucursales y catálogos |
+| `svc-notificaciones` | Java | Consumidor RabbitMQ, bandeja y preferencias |
+| `svc-campo` | Java | Esqueleto de visitas, informe y firmas |
+| `svc-inventario` | Java | Esqueleto de repuestos y movimientos |
+| `svc-auditoria` | Java | Esqueleto de eventos auditados |
+| `svc-analitica` | Python | Proyecciones, SLA, indicadores y reportes PDF/XLSX |
+| `svc-documentos` | Python | Carga, hash, metadatos y descarga de evidencias |
 
-Para que el jurado pueda ejecutarlo **sin descargar dependencias ni instalar un JDK**: solo se
-necesita Python 3.10 o superior, que ya viene instalado o se instala en dos minutos. El objeto de
-E1 no es el framework, es demostrar la comunicación entre servicios y el comportamiento ante
-fallos. El día que se cambie de stack, el contrato (REST/JSON, timeout, `503`, correlación) sigue
-siendo el mismo.
+El gateway está en `../gateway/` y es el único que publica el puerto 8080 al host. La librería Python
+compartida está en `../py/comun/`.
 
-## Cómo se ejecuta
+## Compilar y probar
 
-```powershell
-# Terminal 1
-cd src\servicio_tecnicos
-python app.py
+Java (JDK 21 y Maven 3.9):
 
-# Terminal 2
-cd src\servicio_incidencias
-python app.py
+```bash
+mvn -DskipTests package
 ```
 
-Verificación, en una tercera terminal:
+Todo el sistema, con Docker:
 
-```powershell
-curl.exe -i http://localhost:8081/actuator/health
-curl.exe -i -H "X-Correlation-Id: prueba-001" http://localhost:8082/api/incidencias/1
+```bash
+cp .env.example .env      # cambiar las contraseñas
+docker compose up --build -d
+docker compose ps
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prueba_poc.ps1
 ```
 
-La segunda llamada no devuelve datos guardados en el servicio de incidencias: el campo `tecnico`
-lo trae de una petición HTTP real al puerto 8081. Eso es lo que hay que mostrar en el video.
+Salida esperada: `19/19 comprobaciones OK en contenedores`.
 
-## Comportamiento ante fallos (lo que se califica)
+## Esqueleto histórico de la E1
 
-1. Detener el servicio de técnicos (cerrar su terminal).
-2. Pedir de nuevo `http://localhost:8082/api/incidencias/1`.
-3. Debe responder **`503`** con `{"error": "el servicio de tecnicos no esta disponible",
-   "reintentar": true}`, **no** un `500` con traza.
-
-Esa es la mitigación del riesgo R-03 de FORM-AC-01: la incidencia se puede consultar aunque falle
-una dependencia. Es la tercera captura y es el argumento técnico más fuerte del esqueleto.
-
-## Qué hay que poder explicar en el video
-
-- Qué hace cada servicio y por qué son dos procesos distintos y no uno.
-- Qué pasa en el código cuando llega `GET /api/incidencias/1`.
-- Por qué el tiempo límite es de 2 segundos y qué evita.
-- Qué es `X-Correlation-Id` y para qué sirve cuando algo falla.
-- Por qué un `503` es mejor que un `500` en este caso.
-
-Si alguien del equipo no puede responder estas cinco preguntas, no está listo para la verificación
-oral del docente.
-
-## Qué no se construyó (y se dice en el documento)
-
-Base de datos, contenedores, API Gateway, autenticación y carga real de archivos: corresponden a E2,
-E3 y E4. En E1 se declara el alcance, no se finge.
-
-## Capturas obligatorias (3)
-
-Guardar en `evidencias/capturas/` como `AAAA-MM-DD_HHMM_descripcion.png`, mostrando en la misma
-imagen: usuario del sistema, nombre de la máquina, fecha y hora, el comando ejecutado y la respuesta.
+`servicio_incidencias/` y `servicio_tecnicos/` son los dos servicios **Python** de la entrega 1. Se
+conservan como registro histórico, pero no forman parte de la E2: el compose no los usa y la E2 los
+reemplaza por los servicios Java y Python de la tabla. La migración se registra en el apartado de
+cambios del documento, en el ADR-006 y en la bitácora.

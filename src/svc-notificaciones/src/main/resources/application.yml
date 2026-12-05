@@ -1,0 +1,27 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: svc-notificaciones
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/sgiri_notificaciones}
+    username: ${SPRING_DATASOURCE_USERNAME:sgiri}
+    password: ${SPRING_DATASOURCE_PASSWORD:sgiri}
+  jpa:
+    hibernate:
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:update}
+    open-in-view: false
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:sgiri}
+    password: ${RABBITMQ_PASSWORD:sgiri}
+jwt:
+  public-key-path: ${JWT_PUBLIC_KEY_PATH:/run/claves/jwt_public.pem}
+  issuer: ${JWT_ISSUER:sgiri-identidad}
+  audience: ${JWT_AUDIENCE:sgiri-api}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

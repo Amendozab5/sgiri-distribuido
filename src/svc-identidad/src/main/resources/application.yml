@@ -1,0 +1,32 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: svc-identidad
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/sgiri_identidad}
+    username: ${SPRING_DATASOURCE_USERNAME:sgiri}
+    password: ${SPRING_DATASOURCE_PASSWORD:sgiri}
+  jpa:
+    hibernate:
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:update}
+    open-in-view: false
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:sgiri}
+    password: ${RABBITMQ_PASSWORD:sgiri}
+jwt:
+  private-key-path: ${JWT_PRIVATE_KEY_PATH:/run/privadas/jwt_private.pem}
+  public-key-path: ${JWT_PUBLIC_KEY_PATH:/run/claves/jwt_public.pem}
+  issuer: ${JWT_ISSUER:sgiri-identidad}
+  audience: ${JWT_AUDIENCE:sgiri-api}
+  access-ttl-seconds: ${ACCESS_TOKEN_TTL_SECONDS:900}
+sgiri:
+  refresh-ttl-seconds: ${REFRESH_TOKEN_TTL_SECONDS:604800}
+  seed-password: ${SEED_PASSWORD:}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

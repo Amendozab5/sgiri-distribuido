@@ -1,0 +1,14 @@
+.git
+.gitignore
+docs
+evidencias
+_ref
+.prueba
+__pycache__
+*.pyc
+*.pyo
+*.db
+node_modules
+**/target
+src/servicio_incidencias
+src/servicio_tecnicos

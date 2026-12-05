@@ -1,0 +1,14 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: svc-inventario
+jwt:
+  public-key-path: ${JWT_PUBLIC_KEY_PATH:/run/claves/jwt_public.pem}
+  issuer: ${JWT_ISSUER:sgiri-identidad}
+  audience: ${JWT_AUDIENCE:sgiri-api}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

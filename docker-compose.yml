@@ -1,0 +1,376 @@
+name: sgiri
+
+x-entorno: &entorno
+  JWT_ISSUER: ${JWT_ISSUER:-sgiri-identidad}
+  JWT_AUDIENCE: ${JWT_AUDIENCE:-sgiri-api}
+  JWT_PUBLIC_KEY_PATH: /run/claves/jwt_public.pem
+  SEED_PASSWORD: ${SEED_PASSWORD:?define SEED_PASSWORD en .env}
+  ACCESS_TOKEN_TTL_SECONDS: ${ACCESS_TOKEN_TTL_SECONDS:-900}
+  REFRESH_TOKEN_TTL_SECONDS: ${REFRESH_TOKEN_TTL_SECONDS:-604800}
+  MANAGEMENT_HEALTH_RABBIT_ENABLED: "false"
+  MANAGEMENT_HEALTH_REDIS_ENABLED: "false"
+
+x-servicio: &servicio
+  restart: unless-stopped
+  networks:
+    - interno
+  volumes:
+    - jwt-public:/run/claves:ro
+  depends_on:
+    claves:
+      condition: service_completed_successfully
+
+x-postgres: &postgres
+  image: postgres:16-alpine
+  restart: unless-stopped
+  environment:
+    POSTGRES_USER: sgiri
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U sgiri -d $${POSTGRES_DB}"]
+    interval: 5s
+    timeout: 3s
+    retries: 25
+  networks:
+    - interno
+
+services:
+  claves:
+    build:
+      context: .
+      dockerfile: claves/Dockerfile
+    restart: "no"
+    volumes:
+      - jwt-public:/run/claves
+      - jwt-private:/run/privadas
+    networks:
+      - interno
+
+  db-identidad:
+    <<: *postgres
+    environment:
+      POSTGRES_USER: sgiri
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: sgiri_identidad
+    volumes:
+      - pg-identidad:/var/lib/postgresql/data
+
+  db-directorio:
+    <<: *postgres
+    environment:
+      POSTGRES_USER: sgiri
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: sgiri_directorio
+    volumes:
+      - pg-directorio:/var/lib/postgresql/data
+
+  db-incidencias:
+    <<: *postgres
+    environment:
+      POSTGRES_USER: sgiri
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: sgiri_incidencias
+    volumes:
+      - pg-incidencias:/var/lib/postgresql/data
+
+  db-notificaciones:
+    <<: *postgres
+    environment:
+      POSTGRES_USER: sgiri
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: sgiri_notificaciones
+    volumes:
+      - pg-notificaciones:/var/lib/postgresql/data
+
+  db-analitica:
+    <<: *postgres
+    environment:
+      POSTGRES_USER: sgiri
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: sgiri_analitica
+    volumes:
+      - pg-analitica:/var/lib/postgresql/data
+
+  db-documentos:
+    <<: *postgres
+    environment:
+      POSTGRES_USER: sgiri
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: sgiri_documentos
+    volumes:
+      - pg-documentos:/var/lib/postgresql/data
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-sgiri}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?define RABBITMQ_PASSWORD en .env}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    networks:
+      - interno
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    networks:
+      - interno
+
+  kafka:
+    image: apache/kafka:3.9.0
+    restart: unless-stopped
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+    networks:
+      - interno
+
+  svc-identidad:
+    <<: *servicio
+    build:
+      context: .
+      dockerfile: src/svc-identidad/Dockerfile
+    environment:
+      <<: *entorno
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-identidad:5432/sgiri_identidad
+      SPRING_DATASOURCE_USERNAME: sgiri
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
+      JWT_PRIVATE_KEY_PATH: /run/privadas/jwt_private.pem
+    volumes:
+      - jwt-public:/run/claves:ro
+      - jwt-private:/run/privadas:ro
+    depends_on:
+      db-identidad:
+        condition: service_healthy
+      claves:
+        condition: service_completed_successfully
+
+  svc-directorio:
+    <<: *servicio
+    build:
+      context: .
+      dockerfile: src/svc-directorio/Dockerfile
+    environment:
+      <<: *entorno
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-directorio:5432/sgiri_directorio
+      SPRING_DATASOURCE_USERNAME: sgiri
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
+    depends_on:
+      db-directorio:
+        condition: service_healthy
+      claves:
+        condition: service_completed_successfully
+
+  svc-incidencias:
+    <<: *servicio
+    build:
+      context: .
+      dockerfile: src/svc-incidencias/Dockerfile
+    environment:
+      <<: *entorno
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-incidencias:5432/sgiri_incidencias
+      SPRING_DATASOURCE_USERNAME: sgiri
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
+      DIRECTORIO_URL: http://svc-directorio:8080
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_USER:-sgiri}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?define RABBITMQ_PASSWORD en .env}
+    depends_on:
+      db-incidencias:
+        condition: service_healthy
+      svc-directorio:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      claves:
+        condition: service_completed_successfully
+
+  svc-notificaciones:
+    <<: *servicio
+    build:
+      context: .
+      dockerfile: src/svc-notificaciones/Dockerfile
+    environment:
+      <<: *entorno
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-notificaciones:5432/sgiri_notificaciones
+      SPRING_DATASOURCE_USERNAME: sgiri
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_USER:-sgiri}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?define RABBITMQ_PASSWORD en .env}
+    depends_on:
+      db-notificaciones:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      claves:
+        condition: service_completed_successfully
+
+  svc-campo:
+    <<: *servicio
+    build:
+      context: .
+      dockerfile: src/svc-campo/Dockerfile
+    environment:
+      <<: *entorno
+
+  svc-inventario:
+    <<: *servicio
+    build:
+      context: .
+      dockerfile: src/svc-inventario/Dockerfile
+    environment:
+      <<: *entorno
+
+  svc-documentos:
+    <<: *servicio
+    build:
+      context: .
+      dockerfile: src/svc-documentos/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://sgiri:${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}@db-documentos:5432/sgiri_documentos
+      UPLOADS_DIR: /data/documentos
+      JWT_PUBLIC_KEY_PATH: /run/claves/jwt_public.pem
+      JWT_ISSUER: ${JWT_ISSUER:-sgiri-identidad}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-sgiri-api}
+    volumes:
+      - jwt-public:/run/claves:ro
+      - uploads:/data/documentos
+    depends_on:
+      db-documentos:
+        condition: service_healthy
+      claves:
+        condition: service_completed_successfully
+
+  svc-analitica:
+    <<: *servicio
+    build:
+      context: .
+      dockerfile: src/svc-analitica/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://sgiri:${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}@db-analitica:5432/sgiri_analitica
+      JWT_PUBLIC_KEY_PATH: /run/claves/jwt_public.pem
+      JWT_ISSUER: ${JWT_ISSUER:-sgiri-identidad}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-sgiri-api}
+    depends_on:
+      db-analitica:
+        condition: service_healthy
+      claves:
+        condition: service_completed_successfully
+
+  svc-auditoria:
+    <<: *servicio
+    build:
+      context: .
+      dockerfile: src/svc-auditoria/Dockerfile
+    environment:
+      <<: *entorno
+
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    restart: unless-stopped
+    environment:
+      JWT_PUBLIC_KEY_PATH: /run/claves/jwt_public.pem
+      JWT_ISSUER: ${JWT_ISSUER:-sgiri-identidad}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-sgiri-api}
+      IDENTIDAD_URL: http://svc-identidad:8080
+      INCIDENCIAS_URL: http://svc-incidencias:8080
+      DIRECTORIO_URL: http://svc-directorio:8080
+      NOTIFICACIONES_URL: http://svc-notificaciones:8080
+      CAMPO_URL: http://svc-campo:8080
+      INVENTARIO_URL: http://svc-inventario:8080
+      DOCUMENTOS_URL: http://svc-documentos:8080
+      ANALITICA_URL: http://svc-analitica:8080
+      AUDITORIA_URL: http://svc-auditoria:8080
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-120}
+      RATE_LIMIT_LOGIN_PER_MINUTE: ${RATE_LIMIT_LOGIN_PER_MINUTE:-10}
+      MANAGEMENT_HEALTH_RABBIT_ENABLED: "false"
+      MANAGEMENT_HEALTH_REDIS_ENABLED: "false"
+    ports:
+      - "${GATEWAY_PORT:-8080}:8080"
+    networks:
+      - borde
+      - interno
+    volumes:
+      - jwt-public:/run/claves:ro
+    depends_on:
+      claves:
+        condition: service_completed_successfully
+      svc-identidad:
+        condition: service_healthy
+      svc-incidencias:
+        condition: service_healthy
+      svc-directorio:
+        condition: service_healthy
+      svc-notificaciones:
+        condition: service_healthy
+      svc-campo:
+        condition: service_healthy
+      svc-inventario:
+        condition: service_healthy
+      svc-documentos:
+        condition: service_healthy
+      svc-analitica:
+        condition: service_healthy
+      svc-auditoria:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+networks:
+  borde:
+    driver: bridge
+  interno:
+    driver: bridge
+    internal: true
+
+volumes:
+  pg-identidad:
+  pg-directorio:
+  pg-incidencias:
+  pg-notificaciones:
+  pg-analitica:
+  pg-documentos:
+  jwt-public:
+  jwt-private:
+  rabbitmq-data:
+  redis-data:
+  kafka-data:
+  uploads:
