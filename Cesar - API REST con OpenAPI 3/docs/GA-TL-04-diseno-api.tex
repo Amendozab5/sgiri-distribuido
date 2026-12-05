@@ -1,0 +1,124 @@
+% =====================================================================
+%  Documento breve de diseño API REST (1-2 páginas) — GA-TL-04 —SUM—
+%  Compilar desde docs/:
+%    pdflatex -interaction=nonstopmode GA-TL-04-diseno-api.tex
+%    pdflatex -interaction=nonstopmode GA-TL-04-diseno-api.tex
+% =====================================================================
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[top=1.55cm,bottom=1.55cm,left=1.7cm,right=1.7cm]{geometry}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.5pt}
+\setlist[itemize]{leftmargin=1.2em,itemsep=1.5pt,topsep=2pt,parsep=0pt}
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+
+\newcommand{\ghcommit}[1]{\href{https://github.com/CesarMacias007/Tarea-GA-TL-04-SUM/commit/#1}{\texttt{#1}}}
+
+\begin{document}
+
+\begin{center}
+  {\large\bfseries Diseño y Documentación del API REST de \texttt{svc-incidencias} (OpenAPI 3.0)}\\[2pt]
+  {\small\textbf{Actividad:} GA-TL-04 —SUM— (Modalidad Individual) \quad|\quad \textbf{Asignatura:} Aplicaciones Distribuidas (ISR-701, 7.º ``B'')}\\[1pt]
+  {\small\textbf{Estudiante:} César Abrahan Macías Vásquez \quad|\quad \textbf{Proyecto:} SGIRI Distribuido \quad|\quad \textbf{Fecha:} 5 de diciembre de 2026}\\[1pt]
+  {\footnotesize\textbf{Repositorio:} \url{https://github.com/CesarMacias007/Tarea-GA-TL-04-SUM}}
+\end{center}
+
+\vspace{-4pt}
+\hrule
+\vspace{4pt}
+
+\section{Justificación de las decisiones de diseño}
+
+El contrato \texttt{docs/api/openapi.yaml} (OpenAPI 3.0.3) especifica la interfaz REST del microservicio principal de SGIRI Distribuido, \texttt{servicio-incidencias} (\texttt{svc-incidencias}), encargado del proceso central del negocio: el ciclo de vida de los tickets de incidencias técnicas de un proveedor de internet. Su exposición ocurre detrás del API Gateway (\texttt{GW-01}), con autenticación Bearer JWT (RNF-05) \cite{rfc7519} y límite de tasa de 120 solicitudes/minuto por usuario (RNF-04).
+
+\begin{itemize}
+  \item \textbf{Nombres de recursos, versionado y paginación:} Se adoptó el sustantivo en plural \texttt{/api/v1/tickets} y subrecursos nominales (\texttt{/asignacion}, \texttt{/estado}) con versionado explícito en la ruta (\texttt{/api/v1/}). Esto corrige rutas del monolito previo (\texttt{SGIRI}), que empleaba sufijos y verbos como \texttt{/api/tickets/all} o \texttt{/api/tickets/\{id\}/assign}. Los listados (\texttt{GET /api/v1/tickets}) incorporan paginación (\texttt{page}, \texttt{limit} $\le 50$, metadatos \texttt{PaginacionMeta}) para evitar respuestas masivas bajo picos de carga. Las operaciones sobre un recurso puntual emplean el identificador de ruta \texttt{\{ticketId\}}, aplicando \texttt{GET}, \texttt{POST}, \texttt{PUT} y \texttt{PATCH} según la semántica de HTTP \cite{rfc9110}.
+  \item \textbf{Códigos de estado HTTP elegidos:} Todos los endpoints documentan \texttt{200} (o \texttt{201 Created} con cabecera \texttt{Location} en \texttt{POST}), \texttt{400 Bad Request} ante errores de validación o sintaxis, \texttt{401 Unauthorized} cuando falta o expira el token Bearer JWT, \texttt{404 Not Found} si el ticket, cliente o técnico no existe, y \texttt{500 Internal Server Error} para fallos no controlados \cite{rfc9110}. Adicionalmente, se incluye \texttt{409 Conflict} en \texttt{PATCH .../asignacion} y \texttt{PATCH .../estado} para rechazar transiciones prohibidas de la máquina de estados (RF-11) o reasignaciones sobre tickets cerrados (RF-09), y \texttt{503 Service Unavailable} en \texttt{GET /api/v1/tickets/\{ticketId\}} cuando \texttt{svc-directorio} no responde (degradación controlada del ADR-002).
+  \item \textbf{Formato único de errores:} Todas las respuestas de error (\texttt{400}, \texttt{401}, \texttt{404}, \texttt{409}, \texttt{500} y \texttt{503}) referencian el mismo esquema \texttt{ErrorResponse} (\texttt{timestamp}, \texttt{status}, \texttt{error}, \texttt{message}, \texttt{path}, \texttt{correlationId} y arreglo opcional \texttt{details} por campo), inspirado en \cite{rfc9457} y acoplado al encabezado \texttt{X-Correlation-Id} del ADR-002 para trazabilidad entre servicios.
+\end{itemize}
+
+\section{Relación entre endpoints y requisitos funcionales del PFC}
+
+La Tabla~\ref{tab:trazabilidad} vincula los seis endpoints documentados en OpenAPI 3.0 \cite{openapi303} y en la colección Postman (\nolinkurl{docs/api/sgiri-tickets.postman_collection.json}) con los requisitos funcionales de SGIRI Distribuido.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}p{4.25cm} c >{\raggedright\arraybackslash}p{2.25cm} >{\raggedright\arraybackslash}p{1.85cm} X@{}}
+\toprule
+\textbf{Endpoint (\texttt{/api/v1/...})} & \textbf{Verbo} & \textbf{Códigos} & \textbf{Req. PFC} & \textbf{Propósito funcional atendido} \\
+\midrule
+\texttt{/tickets} & \texttt{GET} & 200, 400, 401, 404, 500 & RF-04, RF-08 & Listar tickets paginados con filtros de estado, técnico, zona y fechas para cola SLA y reportes. \\
+\texttt{/tickets} & \texttt{POST} & 201, 400, 401, 404, 500 & RF-01 & Registrar ticket con cédula, correo y descripción técnica, soportando \texttt{Idempotency-Key}. \\
+\texttt{/tickets/\{ticketId\}} & \texttt{GET} & 200, 400, 401, 404, 500, 503 & RF-07 & Consultar detalle de un ticket por ID enriquecido con resumen de técnico desde \texttt{svc-directorio}. \\
+\texttt{/tickets/\{ticketId\}} & \texttt{PUT} & 200, 400, 401, 404, 500 & RF-01 & Actualizar zona, falla, prioridad o descripción de un ticket activo antes de su cierre. \\
+\texttt{/tickets/\{ticketId\}/asignacion} & \texttt{PATCH} & 200, 400, 401, 404, 409, 500 & RF-03, RF-09 & Asignar o reasignar técnico con motivo; bloquea reasignación en estado \texttt{CERRADO}. \\
+\texttt{/tickets/\{ticketId\}/estado} & \texttt{PATCH} & 200, 400, 401, 404, 409, 500 & RF-05, RF-11 & Avanzar estado (\texttt{EN\_PROCESO}, \texttt{RESUELTO}, \texttt{CERRADO}) exigiendo nota de cierre y validando transiciones. \\
+\bottomrule
+\end{tabularx}
+\caption{Trazabilidad entre los endpoints REST de \texttt{svc-incidencias} y los requisitos funcionales del PFC.}
+\label{tab:trazabilidad}
+\end{table}
+
+\section{Tabla de aportes (Modalidad Individual)}
+
+En cumplimiento de la modalidad individual, el desarrollo se ejecutó de forma incremental en días distintos sobre el repositorio \texttt{Tarea-GA-TL-04-SUM}. La Tabla~\ref{tab:aportes} resume las entregas verificables en el historial de Git.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{2.7cm} X c@{}}
+\toprule
+\textbf{Integrante} & \textbf{Artefacto} & \textbf{Descripción del aporte} & \textbf{Commits} \\
+\midrule
+César Abrahan Macías Vásquez & Estructura y \texttt{README.md} & Inicialización de carpetas \texttt{/docs/api}, \texttt{/docs/sga} y documentación base. & \ghcommit{fea17ad} \\
+César Abrahan Macías Vásquez & Contrato OpenAPI 3.0 & Definición inicial, endpoints CRUD/estado, Bearer JWT, \texttt{ErrorResponse} y alineación a \texttt{/api/v1/tickets}. & \ghcommit{1608345}, \ghcommit{12437b3}, \ghcommit{948e8a0} \\
+César Abrahan Macías Vásquez & Portada SGA & Portada institucional UTEQ de 1 página en LaTeX con logos oficiales y URL en una línea. & \ghcommit{042203d} \\
+César Abrahan Macías Vásquez & Colección Postman & Colección v2.1 de los 6 endpoints y entorno (\texttt{base\_url}, \texttt{token}) con ejemplos 1:1. & \ghcommit{3b7a46d} \\
+César Abrahan Macías Vásquez & Documento LaTeX & Redacción de justificación REST, trazabilidad, aportes y compilación PDF en \texttt{/docs/}. & \href{https://github.com/CesarMacias007/Tarea-GA-TL-04-SUM/commits/main}{\texttt{main}} \\
+\bottomrule
+\end{tabularx}
+\caption{Registro individual de aportes y evidencia de commits en GitHub.}
+\label{tab:aportes}
+\end{table}
+
+\section{Declaración de uso de inteligencia artificial}
+
+Para la elaboración de esta actividad se utilizó asistencia de un modelo de lenguaje generativo (Gemini) como herramienta de apoyo para: (1) estructurar la plantilla inicial de \texttt{openapi.yaml} en sintaxis OpenAPI 3.0.3, (2) generar el archivo JSON base de la colección Postman y el entorno de variables alineados con los ejemplos del contrato, y (3) dar formato LaTeX al documento breve y a la portada del SGA. La definición del alcance sobre \texttt{svc-incidencias}, la trazabilidad con los requisitos \texttt{RF-01} a \texttt{RF-11} de SGIRI Distribuido, la verificación directa del contrato sin errores en Swagger Editor y la revisión integral de cada artefacto entregado fueron realizadas y confirmadas por el autor.
+
+\begingroup
+\sloppy
+\begin{thebibliography}{9}
+\scriptsize
+\setlength{\itemsep}{1pt}
+\bibitem{openapi303}
+OpenAPI Initiative, \textit{OpenAPI Specification v3.0.3}, Linux Foundation, feb. 2020. [En línea]. Disponible en: \url{https://spec.openapis.org/oas/v3.0.3}
+
+\bibitem{rfc9110}
+R.~Fielding, M.~Nottingham y J.~Reschke, \textit{HTTP Semantics}, RFC 9110, Internet Engineering Task Force (IETF), jun. 2022. DOI: \texttt{10.17487/RFC9110}.
+
+\bibitem{rfc7519}
+M.~Jones, J.~Bradley y N.~Sakimura, \textit{JSON Web Token (JWT)}, RFC 7519, Internet Engineering Task Force (IETF), may. 2015. DOI: \texttt{10.17487/RFC7519}.
+
+\bibitem{rfc9457}
+E.~Wilde y S.~Nottingham, \textit{Problem Details for HTTP APIs}, RFC 9457, Internet Engineering Task Force (IETF), jul. 2023. DOI: \texttt{10.17487/RFC9457}.
+\end{thebibliography}
+\endgroup
+
+\end{document}
