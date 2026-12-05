@@ -1,0 +1,51 @@
+\section{Estrategia de resiliencia en llamadas entre servicios}
+\label{sec:resiliencia}
+
+Dado que \path{svc-incidencias} consulta de forma síncrona a \path{svc-directorio} (puerto
+\texttt{8081}) para enriquecer la información del técnico, una caída o lentitud en el proveedor no
+debe bloquear los hilos de atención ni propagar un error \texttt{500} al usuario final. En el módulo
+\path{src/servicio_incidencias/resiliencia.py} se implementaron tres mecanismos complementarios.
+
+\subsection{Parámetros y comportamiento}
+
+\begin{table}[H]
+\centering
+\caption{Mecanismos de resiliencia configurados en \texttt{svc-incidencias}}
+\label{tab:resiliencia-mecanismos}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{3.5cm} Y@{}}
+\toprule
+Mecanismo & Parámetro configurado & Comportamiento ante fallos \\
+\midrule
+Tiempo límite (\emph{timeout}) & \path{TIEMPO_LIMITE = 2.0 s} &
+Cada intento HTTP hacia el servicio de técnicos se corta a los 2~s para evitar que las peticiones
+queden colgadas y agoten la capacidad del consumidor. \\
+\addlinespace
+Reintentos con espera exponencial & \path{MAX_REINTENTOS = 2}, espera base \texttt{0.2~s} &
+Ante errores transitorios de red, \emph{timeout} o HTTP \texttt{5xx}, reintenta hasta 2 veces
+(\texttt{0.2~s} y \texttt{0.4~s}). Los errores de negocio (\texttt{400} o \texttt{404}) se propagan
+de inmediato sin reintentar ni abrir el circuito. \\
+\addlinespace
+\emph{Circuit breaker} & \path{umbral_fallos = 3}, recuperación \texttt{15.0~s} &
+Opera en estados \texttt{CERRADO}, \texttt{ABIERTO} y \path{SEMI_ABIERTO}. Al acumular 3 fallos
+consecutivos tras agotar reintentos, abre el circuito durante 15~s y responde en menos de 20~ms sin
+saturar la red. Tras la ventana de espera permite una llamada de prueba en \path{SEMI_ABIERTO}
+para restablecerse o volver a abrirse. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Qué percibe el usuario y verificación}
+
+Cuando el proveedor está detenido o el circuito se encuentra \texttt{ABIERTO}, el cliente recibe una
+respuesta HTTP \texttt{503 Service Unavailable} con cuerpo JSON estructurado que incluye el indicador
+\texttt{reintentar}, el campo \path{incidencia_id}, el estado del circuito
+(\path{circuit_breaker_estado}) y la cabecera \path{X-Correlation-Id}. Asimismo, el \emph{endpoint}
+\path{/actuator/health} expone el estado en vivo del \emph{circuit breaker} para supervisión
+operativa.
+
+La suite unitaria en \path{src/servicio_incidencias/test_resiliencia.py} verifica los cuatro
+escenarios clave: (1)~recuperación tras fallos transitorios con \emph{backoff}, (2)~apertura tras
+alcanzar el umbral y fallo rápido sin invocar al proveedor, (3)~transición \texttt{ABIERTO}
+$\rightarrow$ \path{SEMI_ABIERTO} $\rightarrow$ \texttt{CERRADO} al restablecerse el servicio, y
+(4)~propagación inmediata de \texttt{404} sin alterar el estado del circuito.

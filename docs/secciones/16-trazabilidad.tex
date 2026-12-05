@@ -1,0 +1,65 @@
+\section{Matriz de trazabilidad (E2)}
+\label{sec:trazabilidad-e2}
+
+La tabla~\ref{tab:matriz-trazabilidad-e2} vincula cada requisito funcional canónico de la E1
+(\texttt{RF-01} a \texttt{RF-11}) con el microservicio responsable dentro de la arquitectura de
+contenedores, el \emph{endpoint} REST o evento asíncrono que lo materializa y su estado en la prueba
+de concepto (POC) de la E2. Todos los servicios de la arquitectura quedan cubiertos por al menos un
+requisito o capacidad operativa verificable.
+
+{\footnotesize\sloppy
+\begin{longtable}{@{}c >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{2.4cm}@{}}
+\caption{Matriz de trazabilidad entre requisitos, servicios y contrato API}\\
+\label{tab:matriz-trazabilidad-e2}\\
+\toprule
+ID & Requisito resumido & Servicio(s) & Endpoint o evento & Estado E2 \\
+\midrule
+\endfirsthead
+\toprule
+ID & Requisito resumido & Servicio(s) & Endpoint o evento & Estado E2 \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+RF-01 & Registrar incidencia con datos mínimos & \path{gateway}, \path{svc-incidencias} &
+\texttt{POST} \path{/api/v1/tickets} & Contrato + POC \\
+\addlinespace
+RF-02 & Ver técnicos disponibles y carga & \path{svc-directorio} &
+\texttt{GET} \path{/api/v1/tecnicos} & Implementado \\
+\addlinespace
+RF-03 & Asignar ticket y notificar al técnico & \path{svc-incidencias}, \path{svc-notificaciones} &
+\texttt{PATCH} \path{/api/v1/tickets/{id}} y evento \path{ticket.creado} (AMQP) & Contrato + broker \\
+\addlinespace
+RF-04 & Ver cola ordenada por SLA & \path{svc-incidencias}, \path{svc-campo} &
+\texttt{GET} \path{/api/v1/tickets} (orden SLA) & Diseñado (C4 L3) \\
+\addlinespace
+RF-05 & Actualizar estado desde móvil & \path{svc-campo}, \path{svc-incidencias} &
+\texttt{PATCH} \path{/api/v1/tickets/{id}/estado} & Contrato definido \\
+\addlinespace
+RF-06 & Adjuntar fotografía del cierre & \path{svc-documentos}, \path{svc-incidencias} &
+Evento \path{adjunto.pendiente} (AMQP) & Diseñado (E2/E3) \\
+\addlinespace
+RF-07 & Consultar estado por número de ticket & \path{gateway}, \path{svc-incidencias} &
+\texttt{GET} \path{/api/v1/tickets/{id}} & Implementado \\
+\addlinespace
+RF-08 & Reporte de cumplimiento SLA & \path{svc-analitica} &
+Proyección CQRS desde eventos de cierre & Diseñado (E3) \\
+\addlinespace
+RF-09 & Reasignar ticket vencido con motivo & \path{svc-incidencias}, \path{svc-auditoria} &
+\texttt{PATCH} \path{/api/v1/tickets/{id}/estado} y registro inmutable & Contrato + C4 L3 \\
+\addlinespace
+RF-10 & Crear y desactivar cuentas de técnicos & \path{svc-identidad}, \path{svc-directorio} &
+\texttt{POST} \path{/api/v1/auth/login} y gestión de cuentas & Contrato + POC \\
+\addlinespace
+RF-11 & Rechazar transición de estado inválida & \path{svc-incidencias}, \path{svc-auditoria} &
+\texttt{PATCH} \path{/api/v1/tickets/{id}/estado} (\texttt{409}) & Contrato + pruebas \\
+\end{longtable}}
+
+\subsection{Cobertura adicional de servicios transversales}
+
+De acuerdo con la descomposición del taller GA-TL-03 (\path{docs/PLAN-E2.md}), el servicio
+\path{svc-inventario} queda previsto para la gestión de repuestos en campo (sujeto a confirmación
+mediante el levantamiento de información); de no confirmarse en la entrevista, se fusionará con
+\path{svc-campo} en la entrega E3 sin alterar la trazabilidad de \texttt{RF-01} a \texttt{RF-11}.
+Por su parte, el \texttt{gateway} atiende transversalmente la autenticación JWT (\texttt{RNF-05}),
+los límites de tasa (\texttt{RNF-04}) y la propagación de \path{X-Correlation-Id}.

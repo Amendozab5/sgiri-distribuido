@@ -1,0 +1,58 @@
+\section{Contrato del API REST}
+\label{sec:contrato-api}
+
+El contrato público del sistema se formaliza en \path{api/openapi.yaml} bajo la especificación
+OpenAPI~3.0.3, validado mediante Swagger Validator y acompañado por la colección ejecutable en
+Postman (\path{api/sgiri-distribuido.postman_collection.json}) con las variables \texttt{baseUrl} y
+\texttt{token}.
+
+\subsection{Reglas de diseño y seguridad del contrato}
+
+\begin{itemize}
+\item \textbf{Versionado en la ruta:} todos los recursos de negocio se exponen bajo el prefijo
+\path{/api/v1/} a través del API Gateway (\url{http://localhost:8080}).
+\item \textbf{Autenticación con JWT:} las rutas protegidas exigen el esquema \texttt{bearerAuth}
+mediante la cabecera \texttt{Authorization} con token Bearer; su ausencia o invalidez responde
+\texttt{401 Unauthorized} con estructura uniforme~\cite{nist2021abac}.
+\item \textbf{Trazabilidad distribuida:} todas las peticiones y respuestas propagan el encabezado
+\path{X-Correlation-Id}; si el cliente no lo envía, el primer servicio genera un UUID para
+correlacionar registros entre contenedores.
+\item \textbf{Semántica HTTP uniforme:} se respetan los códigos estándar de RFC~9110~\cite{rfc9110}:
+\texttt{200}/\texttt{201} en éxito, \texttt{400} por entrada inválida, \texttt{401} sin
+autenticación, \texttt{404} en recurso inexistente, \texttt{409} en transición de estado no
+permitida y \texttt{503} ante indisponibilidad o circuito abierto.
+\end{itemize}
+
+\subsection{Endpoints representativos}
+
+La tabla~\ref{tab:endpoints-api} resume los tres \emph{endpoints} representativos que sustentan la
+prueba de concepto y la validación del contrato.
+
+{\footnotesize\sloppy
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{1.3cm} >{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}p{6.4cm}@{}}
+\caption{Endpoints representativos del contrato OpenAPI}\\
+\label{tab:endpoints-api}\\
+\toprule
+Ruta & Método & Seguridad & Contrato de entrada, salida y errores \\
+\midrule
+\endfirsthead
+\toprule
+Ruta & Método & Seguridad & Contrato de entrada, salida y errores \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\path{/api/v1/auth/login} & \texttt{POST} & Pública &
+Recibe \texttt{username} y \texttt{password}. Responde \texttt{200} con \path{access_token},
+\path{token_type} y \path{expires_in}; o \texttt{401} si las credenciales fallan. \\
+\addlinespace
+\path{/api/v1/tickets/{id}} & \texttt{GET} & Bearer JWT &
+Consulta el ticket y resuelve los datos del técnico vía REST en \path{svc-directorio}. Devuelve
+\texttt{200} (\texttt{TicketDetalle}), \texttt{401} sin token, \texttt{404} si no existe o
+\texttt{503} degradado con \texttt{reintentar: true}. \\
+\addlinespace
+\path{/api/v1/tickets/{id}/estado} & \texttt{PATCH} & Bearer JWT &
+Actualiza el estado (\texttt{nueva}, \texttt{asignada}, \path{en_proceso}, \texttt{resuelta},
+\texttt{cerrada}) validando la máquina de estados; responde \texttt{200} o rechaza transiciones
+inválidas con \texttt{409 Conflict}. \\
+\end{longtable}}
