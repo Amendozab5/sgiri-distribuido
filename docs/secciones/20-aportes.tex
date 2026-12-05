@@ -1,0 +1,70 @@
+\section{Aportes del equipo y declaración de uso de inteligencia artificial}
+\label{sec:aportes-e2}
+
+\subsection{Aportes de la entrega 2}
+
+La tabla enlaza commits reales. Los artefactos que todavía están en el árbol de trabajo se enlazan al
+confirmarse; no se declara un aporte que no tenga un commit o un issue verificable.
+
+\begin{table}[H]
+\centering
+\caption{Aportes por integrante en la E2}
+\label{tab:aportes-e2}
+\small
+\begin{tabularx}{\linewidth}{@{}p{2.6cm} p{4.2cm} Y@{}}
+\toprule
+Integrante & Aporte & Evidencia \\
+\midrule
+Angel Zambrano (\texttt{@iMouraad}) & Organización de la E2, C4 nivel 3, ADR-003 a ADR-005, registro
+de cambios, CAP/PACELC y riesgos, integración del documento & Commits \href{https://github.com/Amendozab5/sgiri-distribuido/commit/4263668}{\texttt{4263668}},
+\href{https://github.com/Amendozab5/sgiri-distribuido/commit/385cc33}{\texttt{385cc33}}; archivos
+\texttt{docs/adr/ADR-003..005} y \texttt{docs/secciones/08..18} \\
+\addlinespace
+Angello Mendoza (\texttt{@Amendozab5}) & Plan de la E2, verificación de referencias, integración del
+trabajo del equipo, contrato OpenAPI, código de los nueve servicios, gateway, Dockerfiles y compose &
+Commits \href{https://github.com/Amendozab5/sgiri-distribuido/commit/8960cbf}{\texttt{8960cbf}},
+\href{https://github.com/Amendozab5/sgiri-distribuido/commit/d539a7f}{\texttt{d539a7f}},
+\href{https://github.com/Amendozab5/sgiri-distribuido/commit/41564dd}{\texttt{41564dd}},
+\href{https://github.com/Amendozab5/sgiri-distribuido/commit/aa35fd9}{\texttt{aa35fd9}}; \texttt{api/}, \texttt{src/}, \texttt{gateway/}, \texttt{docker-compose.yml} \\
+\addlinespace
+César Macías (\texttt{@CesarMacias007}) & Corrección y respaldo de referencias, trabajos
+relacionados, citas en arquitectura y verificación en anexos & Commits
+\href{https://github.com/Amendozab5/sgiri-distribuido/commit/7112f4c}{\texttt{7112f4c}},
+\href{https://github.com/Amendozab5/sgiri-distribuido/commit/c53b5db}{\texttt{c53b5db}},
+\href{https://github.com/Amendozab5/sgiri-distribuido/commit/e5c4403}{\texttt{e5c4403}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Declaración de uso de inteligencia artificial}
+
+\begin{table}[H]
+\centering
+\caption{Herramientas de inteligencia artificial usadas en la E2}
+\small
+\begin{tabularx}{\linewidth}{@{}p{2.6cm} p{4.6cm} Y@{}}
+\toprule
+Herramienta & Para qué se usó & Cómo se verificó \\
+\midrule
+DeepSeek Harness, modelo DeepSeek Flash (2026-12) & Estructurar el código Java y Python de los
+servicios y del gateway, redactar el borrador del contrato OpenAPI, ordenar las secciones del
+documento y los ADR & Se ejecutó la prueba de integración (19/19), se validó el contrato con Redocly
+(0 errores y 0 advertencias), se revisó cada \emph{endpoint} contra el código y se comprobó cada
+referencia contra Crossref con \texttt{verificar.py} \\
+\addlinespace
+Claude (Anthropic), E1/E2 & Diagramas C4 de niveles 1 y 2 y borrador del draw.io del C4 nivel 3 de la
+E2 a partir del bosquejo a mano de Angel; borradores de resumen y contexto & El C4 nivel 3 se revisó
+contra el bosquejo y el código; el bosquejo original está en \texttt{evidencias/} y la declaración de
+la E1 se conserva \\
+\addlinespace
+Antigravity / Gemini, E1 & Criterios de aceptación, métricas de RNF y mitigaciones de riesgos & Se
+mantienen los requisitos de la E1; las cifras y los DOI se verificaron de nuevo \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La IA se usó como herramienta de redacción y de estructura, no como fuente de datos. Ningún dato de
+la entrevista, ninguna captura, ninguna fotografía y ningún commit se generaron con IA. Las
+referencias se tomaron de Crossref y se comprueban con un script que falla si un dato no coincide. El
+equipo revisó el código y el documento, y cada integrante debe poder explicar su parte: la verificación
+oral puede pedir agregar un \emph{endpoint} o levantar la POC sin aviso.

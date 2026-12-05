@@ -1,0 +1,114 @@
+\section{Comunicación asincrónica}
+\label{sec:asincronia}
+
+\subsection{Eventos, productores y consumidores}
+
+El diseño usa mensajería porque hay efectos que no deben bloquear la respuesta al usuario. La tabla
+distingue el \emph{hecho} (evento de dominio, se publica para varios consumidores) del \emph{comando}
+(tarea con un destinatario, se reintenta y termina en cola de muertos).
+
+\begin{longtable}{@{}p{2.9cm} p{2.0cm} p{3.3cm} p{1.7cm} p{4.2cm}@{}}
+\caption{Eventos del sistema, quién los produce y quién los consume}
+\label{tab:eventos}\\
+\toprule
+Evento & Productor & Consumidores & Broker & Datos que viajan \\
+\midrule
+\endfirsthead
+\toprule
+Evento & Productor & Consumidores & Broker & Datos \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{ticket.creado} & \texttt{svc-incidencias} & \texttt{svc-notificaciones},
+\texttt{svc-analitica}, \texttt{svc-auditoria} & RabbitMQ y Kafka & \texttt{ticketId},
+\texttt{number}, \texttt{priority}, \texttt{clientId}, \texttt{actorId} \\
+\addlinespace
+\texttt{ticket.asignado} & \texttt{svc-incidencias} & \texttt{svc-notificaciones},
+\texttt{svc-analitica}, \texttt{svc-auditoria} & RabbitMQ y Kafka & \texttt{ticketId},
+\texttt{technicianId}, \texttt{actorId} \\
+\addlinespace
+\texttt{ticket.estado\_cambiado} & \texttt{svc-incidencias} & \texttt{svc-notificaciones},
+\texttt{svc-analitica}, \texttt{svc-auditoria} & RabbitMQ y Kafka & \texttt{ticketId},
+\texttt{from}, \texttt{to}, \texttt{actorId} \\
+\addlinespace
+\texttt{visita.finalizada} & \texttt{svc-campo} & \texttt{svc-inventario}, \texttt{svc-analitica},
+\texttt{svc-auditoria} & RabbitMQ y Kafka & \texttt{visitId}, \texttt{ticketId}, materiales \\
+\addlinespace
+\texttt{documento.cargado} & \texttt{svc-documentos} & \texttt{svc-notificaciones},
+\texttt{svc-auditoria} & RabbitMQ & \texttt{documentId}, \texttt{ownerType}, \texttt{ownerId} \\
+\addlinespace
+\texttt{stock.insuficiente} & \texttt{svc-inventario} & \texttt{svc-incidencias},
+\texttt{svc-notificaciones} & RabbitMQ & \texttt{itemId}, \texttt{ticketId}, \texttt{faltante} \\
+\end{longtable}
+
+\subsection{Esquema de cada evento}
+
+Todos los eventos comparten el mismo sobre, para que el consumidor sepa quién lo produjo, cuándo y
+cómo interpretarlo:
+
+\begin{verbatim}
+{
+  "eventId": "8f1c2a9e-0b7a-4d5e-9c1a-2b3c4d5e6f70",
+  "eventType": "ticket.asignado",
+  "occurredAt": "2026-12-02T15:04:05-05:00",
+  "producer": "svc-incidencias",
+  "version": 1,
+  "data": {
+    "ticketId": "7f1c2a9e-0b7a-4d5e-9c1a-2b3c4d5e6f70",
+    "technicianId": "3c4d5e6f-7a8b-4c9d-8e1f-2a3b4c5d6e7f",
+    "actorId": "195565a0-d7fb-45d1-b647-6bda9f6c3aa2"
+  }
+}
+\end{verbatim}
+
+\begin{table}[H]
+\centering
+\caption{Campos del sobre de evento}
+\label{tab:sobre}
+\small
+\begin{tabularx}{\linewidth}{@{}p{2.2cm} p{1.5cm} Y@{}}
+\toprule
+Campo & Tipo & Regla \\
+\midrule
+\texttt{eventId} & UUID & Único; el consumidor lo usa para deduplicar \\
+\texttt{eventType} & string & \texttt{dominio.accion} en pasado; es la clave de enrutamiento \\
+\texttt{occurredAt} & date-time & ISO~8601 con zona; lo pone el productor \\
+\texttt{producer} & string & Nombre del servicio que publica \\
+\texttt{version} & integer & Versión del esquema; un cambio incompatible sube a 2 \\
+\texttt{data} & object & Cuerpo específico del evento; nunca incluye datos personales innecesarios \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Qué ocurre si un consumidor está caído}
+
+\textbf{RabbitMQ.} El exchange \texttt{sgiri.eventos} es \texttt{topic} y durable; la cola de cada
+consumidor también es durable. Si \texttt{svc-notificaciones} está detenido, los mensajes esperan en
+la cola y se entregan al reconectar; no se pierden. Si el consumidor recibe el mensaje y falla al
+procesarlo, hace \texttt{nack} sin reencolado y el mensaje va a \texttt{sgiri.dlx}, la cola de
+mensajes muertos, donde se revisa y se reintenta a mano. La publicación es \emph{best-effort}: si el
+broker no está disponible, la operación de negocio ya se confirmó y solo se pierde el aviso.
+
+\textbf{Kafka.} El topic retiene los eventos siete días. Si \texttt{svc-analitica} se cae, al volver
+se pone al día desde el último \emph{offset} confirmado; si la proyección se corrompe, se reconstruye
+desde cero sin pedirle datos a los servicios transaccionales. Si \texttt{svc-auditoria} se retrasa
+más de diez minutos, se dispara una alerta; el evento sigue en el registro.
+
+\textbf{El usuario no espera al consumidor.} La respuesta HTTP se devuelve cuando termina la escritura
+local. Una notificación caída no convierte un alta exitosa en un error: el ticket queda registrado y
+la bandeja se actualiza cuando el consumidor vuelve.
+
+\subsection{Estado en la prueba de concepto}
+
+La POC implementa el camino RabbitMQ: \texttt{svc-incidencias} publica \texttt{ticket.creado},
+\texttt{ticket.asignado} y \texttt{ticket.estado\_cambiado}; \texttt{svc-notificaciones} los consume y
+los escribe en su bandeja. Kafka está aprovisionado en \texttt{docker-compose.yml} con su
+\emph{healthcheck}, y los eventos C8--C10 quedan definidos; sus consumidores (\texttt{svc-analitica} y
+\texttt{svc-auditoria}) se implementan en la E3. Se declara como deuda técnica para no presentar como
+hecho lo que todavía no se ejecuta.
+
+Para evitar duplicados, cada consumidor guarda el \texttt{eventId} procesado y descarta un segundo
+intento con el mismo identificador. La publicación se hace después del \texttt{commit}; el
+\emph{outbox} transaccional, que elimina la ventana entre la escritura y el evento, queda para la E3 y
+está registrado como riesgo R-08 en la tabla~\ref{tab:riesgos-e2}.

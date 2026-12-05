@@ -1,0 +1,134 @@
+\section{Registro de cambios respecto de la entrega 1}
+\label{sec:cambios}
+
+La E1 se calificó con \textbf{cero} por el criterio de piso P6: dos referencias citaban autores y
+páginas que no correspondían a la obra real. La retroalimentación también señaló que no hubo
+levantamiento, que los diagramas C4 se generaron con un asistente y que el PDF tenía 359 desbordes de
+línea. La E2 no repite esas decisiones: las revisa y deja constancia de qué cambió, qué la motivó y
+dónde está el registro.
+
+\subsection{Decisiones modificadas}
+
+\begin{longtable}{@{}p{3.2cm} p{4.2cm} p{5.4cm} p{1.6cm}@{}}
+\caption{Cambios de la E2 respecto de la E1}
+\label{tab:cambios}\\
+\toprule
+Decisión de la E1 & Observación o evidencia & Cambio realizado en la E2 & ADR \\
+\midrule
+\endfirsthead
+\toprule
+Decisión de la E1 & Observación o evidencia & Cambio realizado en la E2 & ADR \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Bibliografía con datos inventados & P6: \texttt{li2022incident} con páginas 54--61 y
+\texttt{li2023identifying} con autores y páginas ajenos & Las 23 entradas con DOI se comprueban contra
+Crossref; \texttt{docs/referencias/verificar.py} falla si un dato no coincide. Las tres entradas
+erróneas quedaron corregidas & --- \\
+\addlinespace
+Requisitos sin levantamiento & D3 = 0: once historias y siete RNF sin fuente & Entrevista con acta y
+consentimiento el 3/12/2026; cada requisito cita \texttt{[Acta, P\#]}. Si no se concreta, se declara
+y se usa la encuesta con respuestas crudas & --- \\
+\addlinespace
+Cinco contenedores (ADR-001) & El GA-TL-03 descompuso el monolito real en nueve servicios y la
+revisión de diseño confirmó los cortes & Se adoptan nueve servicios con una base por servicio y se
+conserva el gateway como borde único & ADR-003 \\
+\addlinespace
+Lenguaje de la POC: Python 3.12/FastAPI en el borrador inicial & SGIRI está construido en
+Java/Spring Boot y el equipo no quería perder Python; el docente observó el punto en la exposición &
+Se adopta un sistema políglota: Java 21/Spring Boot para el núcleo y Python 3.12/FastAPI para analítica
+y documentos; la POC pasa 19/19 en contenedores & ADR-006 \\
+\addlinespace
+Una base PostgreSQL compartida & El reporte de SLA competía por las mismas conexiones que el alta
+(RNF-01, RNF-06) & Nueve bases en el diseño; cuatro en la POC del núcleo, porque los cinco servicios
+de soporte son esqueletos sin persistencia. Las referencias entre servicios son identificadores y
+copias mínimas, no claves foráneas & ADR-003 \\
+\addlinespace
+REST en el borde y gRPC «previsto para E2» & La medición de PE-U1 dio 0,62 ms con gRPC frente a
+0,10 ms con TCP/JSON; el presupuesto es 300 ms & REST/JSON también en el interior; gRPC se descarta
+para la E2 y se reevalúa si aparece \emph{streaming} & ADR-004 \\
+\addlinespace
+Mensajería AMQP solo para avisos & La auditoría y la analítica necesitan releer el pasado para
+reconstruir proyecciones & RabbitMQ para comandos y avisos; Kafka para eventos de dominio de
+analítica y auditoría & ADR-004 \\
+\addlinespace
+C4 de nivel 2 & El taller exige el nivel 3 y la revisión de diseño ya lo produjo & Se incorpora el C4
+de nivel 3 revisado, con nueve servicios, catorce canales y una base por servicio & ADR-003 \\
+\addlinespace
+Sin contrato de API & RNF-07 exige OpenAPI versionado y un cliente externo & \texttt{api/openapi.yaml}
+en OpenAPI 3.0.3, validado con Redocly y con ejemplos por \emph{endpoint} & --- \\
+\addlinespace
+Sin contenedores & La E2 exige un Dockerfile por servicio y un compose reproducible & Diez imágenes
+multi-stage, compose con 23 contenedores, redes separadas, volúmenes y \emph{healthchecks} & ADR-005 \\
+\addlinespace
+Degradación con \texttt{503} sin política & RNF-02 y R-03 exigen no arrastrar al consumidor & Tiempo
+límite de 2 s, dos reintentos solo en operaciones idempotentes, disyuntor de 5 fallos y
+\texttt{Retry-After} & ADR-004 \\
+\addlinespace
+359 desbordes de línea & D5 en nivel 1 & Se reescribieron las tablas con columnas \texttt{p\{\}} y
+\texttt{tabularx}, se acortaron las rutas y se compila con \texttt{emergencystretch}; la verificación
+final está en el anexo~\ref{anexo:compilacion} & --- \\
+\addlinespace
+Trabajo en dos días & El enunciado exige cuatro días distintos y cuatro commits por integrante & El
+plan fija commits del 2 al 5 de diciembre y un issue por entregable; el detalle está en la tabla de
+aportes~\ref{tab:aportes-e2} & --- \\
+\addlinespace
+C4 generado por un asistente & D2/D3 bajos y sin bosquejo & El C4 parte del bosquejo a mano de la
+sesión del 4/12 y del diseño revisado en el GA-TL-03; el asistente solo ordenó el \texttt{.drawio} & --- \\
+\end{longtable}
+
+\subsection{Observaciones que no se aplicaron}
+
+No toda la retroalimentación se traduce en un cambio. Estas se evaluaron y se descartaron con una
+razón verificable.
+
+\begin{table}[H]
+\centering
+\caption{Observaciones descartadas y su justificación}
+\label{tab:no-aplicadas}
+\small
+\begin{tabularx}{\linewidth}{@{}p{4.2cm} Y@{}}
+\toprule
+Observación & Razón para no aplicarla \\
+\midrule
+«Reduzcan a cinco servicios para que el compose sea más liviano» & Los cortes de campo e inventario
+tienen actores y ritmos de cambio propios; fusionarlos obligaría a desplegar el núcleo cada vez que
+cambia la agenda de visitas (RNF-06, RNF-10). El costo se acota con un compose reproducible, no
+recortando el diseño \\
+\addlinespace
+«Usen una sola base con un esquema por servicio» & Separa nombres pero no recursos: el reporte sigue
+compitiendo por el mismo servidor y las mismas conexiones, que es el problema que motiva el ADR-003 \\
+\addlinespace
+«Eliminen Kafka y quédense con RabbitMQ» & La auditoría y la analítica necesitan releer eventos para
+reconstruir una proyección; una cola que se vacía al consumir no lo permite (ADR-004) \\
+\addlinespace
+«Usen Kubernetes» & Excede el alcance académico y el equipo no podría explicar su operación en la
+defensa oral; Docker Compose demuestra el diseño con una herramienta que todos pueden reproducir \\
+\addlinespace
+«Agreguen GraphQL para el cliente móvil» & Las pantallas consumen respuestas fijas y añadir un servidor
+de esquema obliga a versionarlo y protegerlo; REST cubre el caso sin esa complejidad \\
+\addlinespace
+«Implementen los nueve servicios completos en la E2» & El enunciado pide demostrar que el diseño es
+ejecutable, no la funcionalidad completa; la E2 implementa el núcleo y deja los servicios de soporte
+con esqueleto y \emph{healthcheck} para la E3 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{El cambio de mayor impacto: de cinco a nueve servicios}
+
+El cambio que más afecta al documento es la descomposición. La E1 había previsto cinco contenedores;
+el GA-TL-03 partió del monolito real (19 controladores y 45 tablas en el esquema \texttt{soporte}) y
+llegó a nueve. La E2 adopta ese resultado porque cada servicio nuevo tiene un dueño de datos y un
+requisito distinto, y porque la revisión de diseño ya había detectado que la analítica compartía las
+conexiones del alta. La justificación completa está en la sección~\ref{sec:arq-micro} y en el
+ADR-003; la matriz de trazabilidad de la sección~\ref{sec:trazabilidad-e2} comprueba que no sobra
+ninguno.
+
+\subsection{Lo que sigue pendiente de evidencia humana}
+
+Este documento no inventa lo que no ocurrió. Quedan marcados con \pendiente{} los datos que dependen
+de la sesión del 3/12 (nombre y cargo del entrevistado, acta) y las capturas de la ejecución en
+contenedores del 4/12. El equipo los completa antes del cierre; si la entrevista no se concreta, se
+declara en el anexo~\ref{anexo:acta-e2}, no se rellena con datos de ejemplo.

@@ -1,0 +1,172 @@
+\section{Contrato del API REST}
+\label{sec:contrato}
+
+\subsection{Especificación y validación}
+
+El contrato completo está en \texttt{api/openapi.yaml}, en OpenAPI 3.0.3. Se eligió 3.0.3 y no 3.1
+porque es la versión que entienden sin sorpresas Swagger Editor, Redocly y la mayoría de generadores
+de clientes; el RNF-07 se cumple igual porque el contrato es versionado y verificable.
+
+La colección \texttt{api/sgiri-distribuido.postman\_collection.json} recorre login, ticket,
+asignación, estado, consulta pública, notificaciones, analítica y documentos con las variables
+\texttt{baseUrl} y \texttt{token}; se actualizó a las rutas del contrato completo.
+
+La validación se ejecuta con Redocly CLI 2.86.0 y con la configuración del repositorio
+(\texttt{.redocly.yaml}):
+
+\begin{verbatim}
+pnpm dlx @redocly/cli lint api/openapi.yaml
+# ..\api\openapi.yaml: validated in 115ms
+# Woohoo! Your API description is valid.
+\end{verbatim}
+
+La salida no tiene errores ni advertencias. La misma especificación se abre en Swagger Editor para
+la captura de evidencia; el contrato incluye \texttt{securitySchemes}, ejemplos de solicitud y
+respuesta, y los códigos de error de cada operación.
+
+\subsection{Reglas de diseño adoptadas}
+
+\begin{table}[H]
+\centering
+\caption{Reglas de diseño del API y su motivo}
+\label{tab:reglas-api}
+\small
+\begin{tabularx}{\linewidth}{@{}p{3.2cm} Y@{}}
+\toprule
+Regla & Aplicación en SGIRI \\
+\midrule
+Recursos en plural y minúsculas & \texttt{/tickets}, \texttt{/technicians}, \texttt{/documents}; nunca \texttt{/getTicket} \\
+\addlinespace
+Acciones como subrecursos & \texttt{/tickets/\{id\}/assign}, \texttt{/tickets/\{id\}/status}, \texttt{/visits/\{id\}/report}; no se usan verbos en la ruta \\
+\addlinespace
+Versionado en la ruta & Prefijo \texttt{/api/v1}; un cambio incompatible obliga a \texttt{/api/v2} y a mantener la versión anterior mientras haya clientes \\
+\addlinespace
+Paginación uniforme & \texttt{page} desde 1 y \texttt{pageSize} de 1 a 100 (20 por defecto); la respuesta lleva \texttt{data} y \texttt{meta} con \texttt{total} y \texttt{totalPages} \\
+\addlinespace
+Formato único de errores & \texttt{application/problem+json} con \texttt{type}, \texttt{title}, \texttt{status}, \texttt{detail}, \texttt{instance}, \texttt{code}, \texttt{correlationId} y \texttt{errors[]} \\
+\addlinespace
+Idempotencia & \texttt{Idempotency-Key} obligatorio en los \texttt{POST} que crean recursos; un reintento devuelve el mismo recurso, no un duplicado \\
+\addlinespace
+Fechas y horas & ISO~8601 con zona horaria (\texttt{2026-12-02T08:12:00-05:00}) \\
+\addlinespace
+Identificadores & UUID en las rutas; el número legible (\texttt{SGIRI-2026-000123}) se usa solo en la consulta pública \\
+\addlinespace
+Seguridad & \texttt{bearerAuth} global; solo \texttt{/auth/login}, \texttt{/auth/refresh}, \texttt{/auth/password/*} y \texttt{/public/tickets/*} son públicos \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Tres endpoints representativos}
+
+\subsubsection*{1. Alta de una incidencia}
+
+\texttt{POST /api/v1/tickets}, con \texttt{Idempotency-Key}. Requiere rol \texttt{AGENTE},
+\texttt{SUPERVISOR} o \texttt{ADMINISTRADOR}.
+
+\begin{verbatim}
+POST /api/v1/tickets
+Authorization: Bearer <token>
+Idempotency-Key: alta-2026-12-02-001
+Content-Type: application/json
+
+{
+  "title": "Sin servicio de internet en el sector sur",
+  "description": "El cliente reporta corte total desde las 08:10.",
+  "clientId": "2f6b1c9a-4d3e-4a7b-9c1d-0e2f3a4b5c6d",
+  "priority": "ALTA",
+  "category": "FIBRA"
+}
+\end{verbatim}
+
+Respuesta \texttt{201} con \texttt{Location} y el ticket creado; \texttt{400} si el cuerpo no cumple
+el esquema; \texttt{401} sin token; \texttt{409} si la clave de idempotencia ya se usó con otro
+cuerpo; \texttt{422} si el cliente no existe o está inactivo.
+
+\begin{verbatim}
+201 Created
+Location: http://localhost:8080/api/v1/tickets/7f1c2a9e-0b7a-4d5e-9c1a-2b3c4d5e6f70
+
+{
+  "id": "7f1c2a9e-0b7a-4d5e-9c1a-2b3c4d5e6f70",
+  "number": "SGIRI-2026-000123",
+  "status": "ABIERTO",
+  "priority": "ALTA",
+  "slaDueAt": "2026-12-02T16:12:00-05:00",
+  "version": 1
+}
+\end{verbatim}
+
+\subsubsection*{2. Consulta de una incidencia}
+
+\texttt{GET /api/v1/tickets/\{ticketId\}}. Devuelve \texttt{200} con el ticket y su estado de SLA;
+\texttt{401} sin token; \texttt{403} si el rol no puede verlo; \texttt{404} si no existe; \texttt{503}
+si el servicio de incidencias está caído.
+
+\begin{verbatim}
+200 OK
+{
+  "id": "7f1c2a9e-0b7a-4d5e-9c1a-2b3c4d5e6f70",
+  "number": "SGIRI-2026-000123",
+  "status": "ASIGNADO",
+  "priority": "ALTA",
+  "technicianId": "3c4d5e6f-7a8b-4c9d-8e1f-2a3b4c5d6e7f",
+  "slaStatus": "EN_TIEMPO",
+  "version": 2
+}
+\end{verbatim}
+
+\subsubsection*{3. Asignación de la incidencia}
+
+\texttt{POST /api/v1/tickets/\{ticketId\}/assign}. Valida al técnico contra el directorio antes de
+escribir. Respuestas: \texttt{200} con el ticket en estado \texttt{ASIGNADO}; \texttt{409} si la
+versión no coincide o el estado no admite asignación; \texttt{503} si el directorio no responde;
+\texttt{504} si la llamada interna agota los 2 s.
+
+\begin{verbatim}
+POST /api/v1/tickets/7f1c2a9e.../assign
+{
+  "technicianId": "3c4d5e6f-7a8b-4c9d-8e1f-2a3b4c5d6e7f",
+  "reason": "El técnico anterior no cubre la zona.",
+  "expectedVersion": 1
+}
+\end{verbatim}
+
+\subsection{Códigos de estado}
+
+\begin{table}[H]
+\centering
+\caption{Códigos usados en el contrato}
+\label{tab:codigos}
+\small
+\begin{tabularx}{\linewidth}{@{}p{1.4cm} Y@{}}
+\toprule
+Código & Cuándo \\
+\midrule
+\texttt{200} & Consulta, actualización o acción completada \\
+\texttt{201} & Recurso creado (ticket, comentario, visita, documento, movimiento) \\
+\texttt{202} & Solicitud de recuperación de contraseña aceptada \\
+\texttt{204} & Operación sin cuerpo (logout, marcar leída, borrado lógico) \\
+\texttt{302} & Redirección a la URL firmada del documento \\
+\texttt{400} & Cuerpo o parámetros que no cumplen el esquema \\
+\texttt{401} & Token ausente, expirado, revocado o con firma inválida \\
+\texttt{403} & Rol sin permiso para la operación \\
+\texttt{404} & Recurso inexistente \\
+\texttt{409} & Conflicto de estado, versión o idempotencia \\
+\texttt{413} & Archivo mayor a 5 MB \\
+\texttt{415} & Formato de archivo no permitido \\
+\texttt{422} & Regla de negocio incumplida (cliente inactivo, stock insuficiente) \\
+\texttt{429} & Cuota del gateway excedida \\
+\texttt{503} & Servicio dependiente caído o disyuntor abierto \\
+\texttt{504} & Tiempo de espera agotado en una llamada interna \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Coherencia entre el contrato y la prueba de concepto}
+
+La POC implementa completo el núcleo del contrato: autenticación, tickets, técnicos, clientes,
+catálogos, notificaciones y auditoría de lectura. Los servicios de soporte (campo, inventario,
+documentos, analítica y reportes) se levantan como esqueletos con un endpoint de lectura; sus
+operaciones completas se implementan en la E3. La prueba de la sección~\ref{sec:poc} recorre el
+núcleo a través del gateway y comprueba el código y el cuerpo de cada respuesta; no se declara un
+\emph{endpoint} que el servicio no responda.

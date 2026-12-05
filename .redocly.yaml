@@ -1,0 +1,6 @@
+extends:
+  - recommended
+
+rules:
+  # El servidor local es el de docker compose; no es un dominio de ejemplo.
+  no-server-example.com: off

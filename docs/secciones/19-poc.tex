@@ -1,0 +1,102 @@
+\section{Prueba de concepto funcional}
+\label{sec:poc}
+
+\subsection{Qué se probó}
+
+La POC demuestra que el diseño es ejecutable, no que la funcionalidad esté completa. Se levantaron
+los nueve servicios, el gateway, las seis bases PostgreSQL (cuatro del núcleo y dos de los servicios
+Python) y RabbitMQ en contenedores, y
+se recorrió el flujo completo a través del gateway. El resultado fue \textbf{19 de 19 comprobaciones
+correctas}.
+
+\begin{table}[H]
+\centering
+\caption{Comprobaciones de la prueba de integración}
+\label{tab:pruebas}
+\small
+\begin{tabularx}{\linewidth}{@{}p{1.1cm} Y p{1.6cm}@{}}
+\toprule
+\# & Comprobación & Resultado \\
+\midrule
+1 & \texttt{POST /auth/login} devuelve 200 y un par de tokens & OK \\
+2 & \texttt{GET /auth/me} con el token devuelve el usuario & OK \\
+3 & \texttt{GET /technicians} devuelve cuatro técnicos & OK \\
+4 & \texttt{GET /clients} devuelve tres clientes & OK \\
+5 & \texttt{POST /tickets} crea el ticket con \texttt{201} & OK \\
+6 & Repetir el \texttt{POST} con la misma \texttt{Idempotency-Key} no duplica & OK \\
+7 & \texttt{POST /tickets/\{id\}/assign} asigna al técnico & OK \\
+8 & Pasar de \texttt{ASIGNADO} a \texttt{CERRADO} devuelve \texttt{409} & OK \\
+9 & Pasar a \texttt{EN\_PROCESO} con la versión correcta devuelve \texttt{200} & OK \\
+10 & \texttt{GET /tickets/\{id\}} devuelve el estado actualizado & OK \\
+11 & Consulta pública por número, sin token, devuelve \texttt{200} & OK \\
+12 & La notificación se consume desde RabbitMQ y aparece en la bandeja & OK \\
+13 & \texttt{GET /visits} (campo) devuelve \texttt{200} & OK \\
+14 & \texttt{GET /inventory/items} devuelve \texttt{200} & OK \\
+15 & \texttt{GET /audit/events} devuelve \texttt{200} & OK \\
+16 & \texttt{GET /analytics/tickets} devuelve indicadores & OK \\
+17 & \texttt{GET /documents/demo} devuelve \texttt{200} & OK \\
+18 & \texttt{GET /tickets} sin token devuelve \texttt{401} & OK \\
+19 & Token falso devuelve \texttt{401} & OK \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La prueba se ejecutó el 2 de diciembre de 2026 con \texttt{scripts/prueba\_poc.ps1} contra el compose
+completo. La ejecución confirma que el contrato, la autenticación JWT RS256, la máquina de estados, la
+composición entre servicios y la notificación asíncrona funcionan sobre la infraestructura de la
+entrega. Los tres esqueletos Java (campo, inventario y auditoría) se levantan con \emph{healthcheck} y
+un endpoint de lectura; su funcionalidad completa corresponde a la E3. Analítica y documentos son
+servicios Python/FastAPI completos, con su propia base y su Dockerfile multi-stage. La prueba recorre
+servicios Java y Python a través del mismo gateway.
+
+\subsection{Cómo se levanta en contenedores}
+
+\begin{verbatim}
+cp .env.example .env
+# editar POSTGRES_PASSWORD, SEED_PASSWORD y RABBITMQ_PASSWORD
+docker compose up --build -d
+docker compose ps
+curl -s http://localhost:8080/health
+curl -s -X POST http://localhost:8080/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"agente01@sgiri.example","password":"<SEED_PASSWORD>"}'
+curl -s http://localhost:8080/api/v1/tickets/<TICKET_ID> \
+  -H "Authorization: Bearer <TOKEN>"
+curl -s http://localhost:8080/api/v1/tickets/<TICKET_ID>   # debe devolver 401
+\end{verbatim}
+
+El compose declara 20 definiciones (nueve servicios, seis bases, gateway, RabbitMQ, Kafka, Redis y el
+generador de claves), se validó con \texttt{docker compose config} y se levantó completo el 2 de
+diciembre: 19 contenedores en \texttt{healthy} y el generador de claves terminado. Las capturas
+oficiales con usuario, máquina y fecha se toman el 4 de diciembre; este documento no presenta como
+hechas las capturas que aún no existen.
+
+\subsection{Evidencia}
+
+\begin{table}[H]
+\centering
+\caption{Evidencias de la prueba de concepto}
+\label{tab:evidencias-poc}
+\small
+\begin{tabularx}{\linewidth}{@{}p{4.6cm} p{3.4cm} Y@{}}
+\toprule
+Evidencia & Archivo & Estado \\
+\midrule
+Contenedores saludables & \texttt{evidencias/capturas/e2-01-compose.png} & Se toma el 4/12 \\
+\addlinespace
+Contrato validado & \texttt{evidencias/capturas/e2-02-openapi.png} & Validación local hecha; captura el 4/12 \\
+\addlinespace
+Llamada con token & \texttt{evidencias/capturas/e2-03-token.png} & Se toma el 4/12 \\
+\addlinespace
+Llamada sin token & \texttt{evidencias/capturas/e2-04-sin-token.png} & Se toma el 4/12 \\
+\addlinespace
+Fotos de la sesión & \texttt{evidencias/fotos/2026-12-04-*.jpg} & Se toman el 4/12 \\
+\addlinespace
+Video de presentación & Enlace en \texttt{README.md} & Se graba el 5/12 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Cada captura debe mostrar el usuario en el \emph{prompt}, el nombre de la máquina y la fecha y hora del
+sistema, en la misma imagen. No se recorta la barra del sistema ni se cambia la fecha; una captura
+editada se considera evidencia fabricada y anula la entrega.

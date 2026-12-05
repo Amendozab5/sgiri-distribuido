@@ -1,0 +1,186 @@
+\section{Arquitectura de microservicios}
+\label{sec:arq-micro}
+
+\subsection{Diagrama de componentes C4, nivel 3}
+
+La figura~\ref{fig:c4n3} reproduce el C4 nivel 3 del servicio de incidencias, dibujado por Angel a
+partir de su bosquejo a mano del 3/12 y exportado desde
+\texttt{docs/diagramas/C4-nivel-3-SGIRI.drawio}. El bosquejo original está en
+\texttt{evidencias/bosquejo-c4-nivel3.jpeg}. El diagrama conserva los nombres del bosquejo
+(\texttt{servicio-incidencias}, \texttt{servicio-t\'ecnicos}); en el código y el compose son
+\texttt{svc-incidencias} y \texttt{svc-directorio}. El controlador del bosquejo dice
+\texttt{/api/v1/incidencias}; el contrato y el código usan \texttt{/api/v1/tickets}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.86\textheight,keepaspectratio]{diagramas/C4-nivel-3-SGIRI.png}
+\caption{Componentes del servicio de incidencias (C4, nivel 3): gateway, validación JWT, controlador,
+servicio, repositorio, asignador, cliente de directorio, publicador AMQP, base propia y notificaciones.
+El borde discontinuo conserva la distinción del bosquejo; en la E2 ya están implementados la base y
+\texttt{svc-notificaciones}.}
+\label{fig:c4n3}
+\end{figure}
+
+\subsection{Por qué el sistema se divide en estos servicios y no en otros}
+
+La descomposición siguió las áreas del negocio, no el tamaño del código. Cada corte se probó con
+cuatro preguntas: si el conjunto cambia por el mismo motivo, si tiene un actor principal distinto, si
+puede desplegarse solo y si sus datos pueden ser consistentes dentro del servicio. El resultado son
+nueve servicios agrupados en tres familias.
+
+\textbf{El núcleo transaccional.} \texttt{svc-incidencias} es dueño del ticket, de su máquina de
+estados y del SLA; \texttt{svc-campo} es dueño de la visita, el informe y las firmas;
+\texttt{svc-inventario} es dueño del stock y del consumo de repuestos. Se separan porque la mesa de
+ayuda, el técnico en la calle y el almacén son actores distintos, con ritmos de cambio distintos, y
+porque solo campo necesita operar sin conexión (RNF-09).
+
+\textbf{Los datos maestros y la identidad.} \texttt{svc-directorio} guarda empresas, sucursales,
+clientes, técnicos y catálogos; \texttt{svc-identidad} guarda credenciales, roles y sesiones. Se
+separan por sensibilidad y por ciclo de vida: un compromiso de la tabla de clientes no debe entregar
+la tabla de credenciales, y un cambio de tarifa no debe tocar las sesiones. \texttt{svc-documentos}
+guarda los bytes de las evidencias fuera de la base y sus metadatos dentro.
+
+\textbf{Los servicios de soporte.} \texttt{svc-notificaciones} avisa; \texttt{svc-analitica} lee;
+\texttt{svc-auditoria} deja constancia. Los tres son reconstruibles: si se caen, el núcleo sigue
+operando y se ponen al día con los eventos.
+
+\begin{longtable}{@{}p{2.5cm} p{3.8cm} p{3.4cm} p{3.2cm} p{1.5cm}@{}}
+\caption{Servicios, responsabilidad, datos y requisito que atienden}
+\label{tab:servicios}\\
+\toprule
+Servicio & Responsabilidad única & Datos que posee & Interfaz principal & RF \\
+\midrule
+\endfirsthead
+\toprule
+Servicio & Responsabilidad única & Datos que posee & Interfaz principal & RF \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{svc-identidad} & Quién entra: autenticación, cuentas, roles y revocación &
+usuario, rol, credencial, refresh token, token revocado & \texttt{POST /auth/login},
+\texttt{/auth/refresh}, \texttt{/auth/me} & RF-10 \\
+\addlinespace
+\texttt{svc-incidencias} & El ticket: alta, estados, SLA, asignación, comentarios y CSAT &
+ticket, historial, comentario, calificación & \texttt{/tickets}, \texttt{/tickets/\{id\}/assign},
+\texttt{/tickets/\{id\}/status} & RF-01, 03, 05, 08, 09, 11 \\
+\addlinespace
+\texttt{svc-campo} & La visita: agenda, informe, firmas y trabajo sin conexión &
+visita, agenda, informe, firma & \texttt{/visits}, \texttt{/visits/\{id\}/report} & RF-04, 05 \\
+\addlinespace
+\texttt{svc-inventario} & Los repuestos: stock, kardex y consumo por ticket &
+ítem, movimiento, consumo & \texttt{/inventory/items}, \texttt{/inventory/movements} & RF-12 \\
+\addlinespace
+\texttt{svc-directorio} & Los datos maestros: cliente, sucursal, técnico, catálogo &
+empresa, sucursal, cliente, técnico, catálogo & \texttt{/technicians}, \texttt{/clients},
+\texttt{/catalogs/\{code\}} & RF-02, 07 \\
+\addlinespace
+\texttt{svc-documentos} & Las evidencias: bytes fuera de la base, metadatos dentro &
+documento, hash, URL firmada & \texttt{POST /documents}, \texttt{/documents/\{id\}/download} & RF-06 \\
+\addlinespace
+\texttt{svc-notificaciones} & El aviso: bandeja web, correo y preferencias &
+notificación, preferencia & \texttt{/notifications}, \texttt{/notifications/preferences} &
+RF-03, 05, 09 \\
+\addlinespace
+\texttt{svc-analitica} & La lectura: proyecciones de SLA, CSAT y mapa de calor &
+proyección de tickets, SLA y mapa & \texttt{/analytics/sla}, \texttt{/analytics/tickets} & RF-08 \\
+\addlinespace
+\texttt{svc-auditoria} & La constancia: registro inmutable de cambios &
+evento auditado, línea de tiempo & \texttt{/audit/events} & RF-11 \\
+\end{longtable}
+
+La tabla~\ref{tab:servicios} se lee en los dos sentidos: cada fila tiene al menos un requisito y cada
+requisito de la E1 aparece en alguna fila. La comprobación inversa está en la
+sección~\ref{sec:trazabilidad-e2}. \textbf{RF-12} se incorpora en la E2 (consumo de repuestos) y se
+valida en la entrevista del 3/12; si el entrevistado no gestiona repuestos, \texttt{svc-inventario}
+se retira y el C4 se regenera con ocho servicios, como se registra en el ADR-003.
+
+\subsection{Un sistema políglota con un solo contrato}
+\label{sec:poliglotia}
+
+El núcleo transaccional está en Java 21/Spring Boot: gateway, identidad, incidencias, directorio,
+notificaciones y los esqueletos de campo, inventario y auditoría. Dos servicios de soporte están en
+Python 3.12/FastAPI: \texttt{svc-analitica} (proyecciones y reportes) y \texttt{svc-documentos}
+(archivos y metadatos). El contrato OpenAPI y el gateway son el acoplamiento: ningún servicio importa
+código de otro y el gateway no sabe en qué lenguaje está el destino. La decisión, sus alternativas y
+sus costos están en el ADR-006; la sección~\ref{sec:contenedores} explica cómo se construye cada
+imagen.
+
+\subsection{Una base de datos por servicio}
+
+Cada servicio administra su propia base y \textbf{ningún servicio lee ni escribe en la base de otro}.
+Las nueve bases son \texttt{sgiri\_identidad}, \texttt{sgiri\_incidencias}, \texttt{sgiri\_campo},
+\texttt{sgiri\_inventario}, \texttt{sgiri\_directorio}, \texttt{sgiri\_documentos},
+\texttt{sgiri\_notificaciones}, \texttt{sgiri\_analitica} y \texttt{sgiri\_auditoria}. En
+\texttt{docker-compose.yml} cada una es un contenedor PostgreSQL distinto, con su volumen y su
+\emph{healthcheck}; en las pruebas locales se usa SQLite para no depender de Docker.
+
+\subsubsection*{Quién es dueño de qué}
+
+\begin{table}[H]
+\centering
+\caption{Propiedad de los datos y límites que no se cruzan}
+\label{tab:propiedad}
+\small
+\begin{tabularx}{\linewidth}{@{}p{2.8cm} p{4.4cm} Y@{}}
+\toprule
+Servicio & Datos propios & Lo que \textbf{no} puede hacer \\
+\midrule
+\texttt{svc-incidencias} & ticket, historial, comentario, calificación, SLA &
+Leer \texttt{cliente} o \texttt{técnico} de otra base; solo guarda sus identificadores \\
+\addlinespace
+\texttt{svc-directorio} & cliente, sucursal, técnico, catálogo & Escribir el estado de un ticket o una
+credencial \\
+\addlinespace
+\texttt{svc-identidad} & usuario, credencial, rol, refresh token & Guardar datos de negocio del
+cliente ni del ticket \\
+\addlinespace
+\texttt{svc-campo} & visita, informe, firma & Cambiar el estado del ticket; publica un evento y el
+dueño del ticket decide \\
+\addlinespace
+\texttt{svc-inventario} & ítem, stock, movimiento & Leer la base de incidencias o de campo \\
+\addlinespace
+\texttt{svc-notificaciones} & notificación, preferencia & Consultar el ticket; recibe el dato en el
+evento \\
+\addlinespace
+\texttt{svc-analitica} & proyección de tickets, SLA, mapa & Leer las bases transaccionales; se alimenta
+de eventos \\
+\addlinespace
+\texttt{svc-auditoria} & evento auditado & Modificar o borrar un evento; es \emph{append-only} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection*{Cómo se consultan los datos de otro servicio sin tocar su base}
+
+Se usan tres mecanismos, en este orden:
+
+\begin{enumerate}
+\item \textbf{Composición por API.} Cuando el dato se necesita para responder al usuario, el servicio
+dueño lo expone y el consumidor lo pide por HTTP con tiempo límite y disyuntor. Es lo que hace
+\texttt{svc-incidencias} al asignar: pide \texttt{GET /technicians/\{id\}} a \texttt{svc-directorio},
+comprueba que el técnico exista y esté activo, y solo entonces escribe la asignación. Si el
+directorio no responde, la asignación devuelve \texttt{503} y el ticket no queda a medias.
+\item \textbf{Copia local mínima alimentada por eventos.} Para lecturas frecuentes que no pueden
+depender de una llamada (por ejemplo, el nombre del técnico en la cola de trabajo), el consumidor
+guarda una copia de los campos que necesita y la actualiza al recibir \texttt{tecnico.actualizado}.
+La copia es de solo lectura y nunca sustituye al dueño.
+\item \textbf{Proyección CQRS.} \texttt{svc-analitica} no consulta a nadie: mantiene su propia
+proyección alimentada por los eventos de dominio y la reconstruye releyendo el registro de Kafka. Si
+el reporte necesita otra columna, se cambia la proyección, no la base del ticket.
+\end{enumerate}
+
+En la POC, la composición por API está implementada y probada; la copia local y el patrón
+\emph{outbox} transaccional quedan como deuda técnica declarada para la E3. Hoy la publicación del
+evento ocurre después del \texttt{commit} local, no dentro de la misma transacción; si el broker
+falla entre ambos, el evento se pierde y la notificación no sale, pero el ticket sí queda registrado.
+El riesgo y su mitigación están en la tabla~\ref{tab:riesgos-e2}.
+
+\subsection{Consistencia entre servicios}
+
+La consistencia es fuerte dentro de cada servicio y eventual entre servicios, y esa frontera es
+explícita: el estado del ticket y la asignación nunca se leen de una copia; la notificación, la
+analítica y la auditoría sí. Las operaciones que tocan más de una base se modelan como sagas con
+compensación: el consumo de repuestos descuenta stock al cerrar la visita y se compensa si el ticket
+se reabre; el alta de un ticket valida al cliente antes de escribir, de modo que no necesita
+compensación. El detalle de cada saga está en el ADR-003 y en la tabla~\ref{tab:cap-e2}.

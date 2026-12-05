@@ -1,0 +1,65 @@
+\section{Acta de levantamiento de la entrega 2}
+\label{anexo:acta-e2}
+
+La E1 cerró sin entrevista: el entrevistado no estuvo disponible y no hubo acta. Para la E2 el equipo
+retomó el contacto y realizó la entrevista el \pendiente{fecha exacta, nombre, cargo y organización
+del entrevistado}. El acta firmada y, si el entrevistado lo autorizó, el audio con consentimiento
+están en \texttt{evidencias/acta/}. Cada cifra del documento que proviene de esa conversación cita
+\texttt{[Acta, P\#]}; si la entrevista no se concreta, esta sección declara el motivo y se usa la
+encuesta con respuestas crudas, no datos de ejemplo.
+
+\section{Verificación de compilación}
+\label{anexo:compilacion}
+
+El documento se compila desde un clon limpio, sin rutas absolutas ni archivos fuera de \texttt{docs/},
+con el orden \texttt{pdflatex} $\rightarrow$ \texttt{biber} $\rightarrow$ \texttt{pdflatex}
+$\rightarrow$ \texttt{pdflatex}. La comprobación se hace sobre \texttt{docs/main.log}:
+
+\begin{table}[H]
+\centering
+\caption{Resultado de la compilación}
+\label{tab:compilacion}
+\small
+\begin{tabularx}{\linewidth}{@{}p{5.2cm} Y@{}}
+\toprule
+Comprobación & Resultado \\
+\midrule
+Errores de LaTeX & 0 \\
+Referencias sin resolver & 0 \\
+Citas sin resolver & 0 \\
+Desbordes de línea (\texttt{Overfull \textbackslash hbox}) & 0 \\
+Páginas del PDF & \pendiente{número de páginas} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Checklist de evidencias de la entrega}
+\label{anexo:checklist}
+
+\begin{table}[H]
+\centering
+\caption{Evidencias y estado al cierre}
+\label{tab:checklist}
+\small
+\begin{tabularx}{\linewidth}{@{}p{4.8cm} p{5.2cm} Y@{}}
+\toprule
+Evidencia & Archivo & Estado \\
+\midrule
+Fotografía de la sesión de diseño & \texttt{evidencias/fotos/2026-12-04-sesion.jpg} & Pendiente 4/12 \\
+\addlinespace
+Fotografía del bosquejo a mano & \texttt{evidencias/fotos/2026-12-04-bosquejo.jpg} & Pendiente 4/12 \\
+\addlinespace
+Compose con contenedores saludables & \texttt{evidencias/capturas/e2-01-compose.png} & Pendiente 4/12 \\
+\addlinespace
+Contrato validado en Swagger Editor & \texttt{evidencias/capturas/e2-02-openapi.png} & Pendiente 4/12 \\
+\addlinespace
+Llamada con token & \texttt{evidencias/capturas/e2-03-token.png} & Pendiente 4/12 \\
+\addlinespace
+Llamada sin token & \texttt{evidencias/capturas/e2-04-sin-token.png} & Pendiente 4/12 \\
+\addlinespace
+Acta o audio de la entrevista & \texttt{evidencias/acta/2026-12-03-*.pdf} & Pendiente 3/12 \\
+\addlinespace
+Video de presentación & Enlace en \texttt{README.md} & Pendiente 4/12 \\
+\bottomrule
+\end{tabularx}
+\end{table}

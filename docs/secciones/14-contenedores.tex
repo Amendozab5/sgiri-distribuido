@@ -1,0 +1,93 @@
+\section{Estrategia de contenerización}
+\label{sec:contenedores}
+
+\subsection{Una imagen por servicio, en dos etapas}
+
+Cada servicio tiene su \texttt{Dockerfile} en \texttt{src/<servicio>/}. La primera etapa compila el
+reactor Maven; la segunda solo copia el \texttt{.jar} y el JRE, de modo que la imagen final no lleva
+Maven, código fuente ni caché de dependencias. El proceso corre con el usuario \texttt{app}, no con
+\texttt{root}, y expone \texttt{/actuator/health} para el \emph{healthcheck}.
+
+\begin{verbatim}
+FROM maven:3.9-eclipse-temurin-21 AS builder
+WORKDIR /build
+COPY . .
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn -q -pl src/svc-incidencias -am -DskipTests package
+
+FROM eclipse-temurin:21-jre-alpine
+RUN addgroup -S app && adduser -S app -G app
+WORKDIR /app
+COPY --from=builder /build/src/svc-incidencias/target/svc-incidencias-1.0.0.jar app.jar
+USER app
+EXPOSE 8080
+HEALTHCHECK CMD wget -q --spider http://127.0.0.1:8080/actuator/health
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+\end{verbatim}
+
+Las ocho imágenes Java (gateway y siete servicios) comparten el reactor Maven y el mismo \texttt{pom.xml}
+padre. La caché de BuildKit reutiliza \texttt{/root/.m2} entre construcciones, de modo que la primera
+descarga las dependencias y las siguientes solo recompilan lo que cambió. El gateway usa su propio
+\texttt{pom.xml} y el mismo contexto raíz para depender de \texttt{comun}. Las dos imágenes Python
+(\texttt{svc-analitica} y \texttt{svc-documentos}) usan un Dockerfile multi-stage con \texttt{pip
+wheel} y \texttt{python:3.12-slim}; comparten \texttt{py/comun} y el mismo contrato.
+
+\subsection{El compose completo}
+
+\texttt{docker-compose.yml} declara \textbf{20 definiciones}: nueve servicios, seis bases PostgreSQL
+(cuatro del núcleo Java y dos de los servicios Python), el gateway, RabbitMQ, Kafka, Redis y el
+generador de claves. Los tres esqueletos Java (campo, inventario y auditoría) no tienen persistencia
+en esta entrega; su base se implementa en la E3. Cada base del núcleo tiene su volumen y su
+\emph{healthcheck}; cada servicio declara de qué depende y espera a que esté saludable, no a que pase
+un tiempo.
+
+\begin{table}[H]
+\centering
+\caption{Redes, volúmenes y variables del compose}
+\label{tab:compose}
+\small
+\begin{tabularx}{\linewidth}{@{}p{2.8cm} Y@{}}
+\toprule
+Elemento & Decisión \\
+\midrule
+Redes & \texttt{borde} (solo el gateway) e \texttt{interno} (\texttt{internal: true}) con servicios, bases y brokers. Solo se publica el 8080 del gateway \\
+\addlinespace
+Volúmenes & Uno por base (seis), uno para RabbitMQ, uno para Kafka, uno para Redis, uno para las evidencias y dos para las claves JWT (\texttt{jwt-public} y \texttt{jwt-private}) \\
+\addlinespace
+Variables & Todo por entorno. \texttt{.env.example} documenta las claves sin valores; \texttt{.env} no se versiona. Las contraseñas obligatorias usan \texttt{\$\{VAR:?\}} \\
+\addlinespace
+Salud & PostgreSQL con \texttt{pg\_isready}, RabbitMQ con \texttt{rabbitmq-diagnostics ping}, Kafka con \texttt{kafka-topics --list}, Redis con \texttt{redis-cli ping}; Java con \texttt{GET /actuator/health} y Python con \texttt{GET /health} \\
+\addlinespace
+Orden & \texttt{claves} termina; las bases quedan saludables; arrancan los servicios; el gateway espera a los nueve y a Redis \\
+\addlinespace
+Secretos & Ninguna clave en el compose ni en el código; las genera \texttt{claves} y viven en volúmenes. \texttt{.env} está en \texttt{.gitignore} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Levantar el sistema}
+
+\begin{verbatim}
+cp .env.example .env      # cambiar las cuatro contraseñas
+docker compose up --build -d
+docker compose ps         # esperar a que todos digan healthy
+curl -s http://localhost:8080/health
+\end{verbatim}
+
+El gateway espera a los nueve servicios y a Redis, así que no se puede omitir ninguno si se quiere
+probar el flujo completo. Las imágenes ya construidas arrancan en menos de un minuto.
+
+\subsection{Decisiones que se explican en el documento}
+
+\begin{itemize}
+\item \textbf{Una base por servicio, no un esquema por servicio.} Cada servicio del núcleo tiene su
+propio contenedor PostgreSQL con su volumen; no hay una base compartida. Los esqueletos de soporte no
+tienen persistencia en la E2.
+\item \textbf{Sin puertos publicados para los servicios.} Solo el gateway publica el 8080. Los
+servicios se resuelven por nombre dentro de \texttt{interno}; desde el host no se llega a ellos.
+\item \textbf{Claves generadas, no copiadas.} El servicio \texttt{claves} crea el par RS256 la primera
+vez. Si el volumen ya tiene claves, no las sobrescribe. No hay ninguna clave en el repositorio.
+\item \textbf{Usuario sin privilegios.} Las imágenes de servicio corren como \texttt{app} tanto en
+Java como en Python; solo el generador de claves corre como \texttt{root} porque escribe en un volumen
+nuevo y termina.
+\end{itemize}

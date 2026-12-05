@@ -1,0 +1,128 @@
+\section{API Gateway}
+\label{sec:gateway}
+
+El gateway es el único componente publicado al exterior. Termina la conexión, valida el token,
+aplica la cuota, propaga la correlación y decide qué hacer cuando un servicio no responde. Los nueve
+servicios viven en la red \texttt{interno}, que no tiene salida ni puertos publicados; el gateway es
+el único conectado también a \texttt{borde}.
+
+\subsection{Tabla de rutas}
+
+\begin{longtable}{@{}p{4.6cm} p{3.2cm} p{2.2cm} p{5.0cm}@{}}
+\caption{Rutas externas del gateway}
+\label{tab:rutas}\\
+\toprule
+Ruta externa & Servicio de destino & Métodos & Observación \\
+\midrule
+\endfirsthead
+\toprule
+Ruta externa & Servicio de destino & Métodos & Observación \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{/api/v1/auth/*} & \texttt{svc-identidad} & POST, GET & Login, refresh, logout, perfil y recuperación; login y refresh son públicos \\
+\addlinespace
+\texttt{/api/v1/tickets/*} & \texttt{svc-incidencias} & GET, POST, PATCH & Alta, consulta, asignación, estado, comentarios y calificación \\
+\addlinespace
+\texttt{/api/v1/public/tickets/\{numero\}} & \texttt{svc-incidencias} & GET & Consulta pública sin token, con cuota por IP \\
+\addlinespace
+\texttt{/api/v1/technicians/*}, \texttt{/clients/*}, \texttt{/branches}, \texttt{/catalogs/*} &
+\texttt{svc-directorio} & GET, POST, PATCH & Datos maestros y disponibilidad de técnicos \\
+\addlinespace
+\texttt{/api/v1/visits/*} & \texttt{svc-campo} & GET, POST, PATCH & Agenda, informe y firmas \\
+\addlinespace
+\texttt{/api/v1/inventory/*} & \texttt{svc-inventario} & GET, POST & Ítems, movimientos y consumo por ticket \\
+\addlinespace
+\texttt{/api/v1/documents/*} & \texttt{svc-documentos} & GET, POST, DELETE & Carga, metadatos, descarga y borrado lógico \\
+\addlinespace
+\texttt{/api/v1/notifications/*} & \texttt{svc-notificaciones} & GET, PATCH, POST, PUT & Bandeja y preferencias del usuario autenticado \\
+\addlinespace
+\texttt{/api/v1/analytics/*}, \texttt{/reports/*} & \texttt{svc-analitica} & GET & Indicadores, SLA, mapa y exportación \\
+\addlinespace
+\texttt{/api/v1/audit/*} & \texttt{svc-auditoria} & GET & Eventos y línea de tiempo \\
+\end{longtable}
+
+El enrutamiento es por el primer segmento después de \texttt{/api/v1}. Añadir un servicio nuevo no
+obliga a recompilar el gateway: se agrega una entrada a la tabla de prefijos y su URL por variable de
+entorno.
+
+\subsection{Autenticación con JWT}
+
+\begin{enumerate}
+\item El cliente envía usuario y contraseña a \texttt{POST /api/v1/auth/login}. \texttt{svc-identidad}
+comprueba el hash bcrypt y emite un \emph{access token} RS256 de 15 minutos y un \emph{refresh token}
+opaco de 7 días, de un solo uso.
+\item El gateway recibe el \emph{access token} en \texttt{Authorization: Bearer}. Verifica la firma con
+la clave pública del volumen \texttt{jwt-public}, y además \texttt{iss}, \texttt{aud}, \texttt{exp} y
+\texttt{jti}. Si falla, responde \texttt{401} con el código \texttt{TOKEN\_INVALID} o
+\texttt{TOKEN\_EXPIRED}, sin llamar al servicio.
+\item Si el token es válido, el gateway añade \texttt{X-User-Id} y \texttt{X-User-Role}, conserva el
+\texttt{Authorization} original y reenvía. Los servicios vuelven a verificar la firma: el gateway no
+es la única defensa.
+\item Cuando el acceso expira, el cliente llama a \texttt{POST /api/v1/auth/refresh}. Identidad revoca
+el refresh usado y emite un par nuevo (rotación). Un refresh revocado o vencido devuelve \texttt{401}
+y obliga a iniciar sesión.
+\item \texttt{POST /api/v1/auth/logout} revoca el refresh de la sesión; el access sigue válido hasta
+su expiración, que es de 15 minutos como máximo.
+\end{enumerate}
+
+El detalle de emisión, verificación y renovación está en la sección~\ref{sec:seguridad}.
+
+\subsection{Límites de solicitudes}
+
+\begin{table}[H]
+\centering
+\caption{Cuotas aplicadas por el gateway}
+\label{tab:cuotas}
+\small
+\begin{tabularx}{\linewidth}{@{}p{3.6cm} p{2.0cm} p{3.2cm} Y@{}}
+\toprule
+Ruta & Límite & Ventana & Clave del contador \\
+\midrule
+General autenticada & 120 & 60 s & \texttt{sub} del token \\
+\addlinespace
+\texttt{/auth/login} & 10 & 60 s & IP del cliente \\
+\addlinespace
+Consulta pública de ticket & 30 & 60 s & IP del cliente \\
+\addlinespace
+Resto de rutas públicas & 60 & 60 s & IP del cliente \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Los contadores viven en Redis para sobrevivir al reinicio del gateway; si Redis no responde, el
+gateway cae a un contador en memoria y sigue operando. Al superar el límite devuelve \texttt{429} con
+\texttt{Retry-After}, \texttt{X-RateLimit-Limit} y \texttt{X-RateLimit-Remaining}, y el mismo objeto
+\texttt{Problem} del resto de errores.
+
+\subsection{Errores de un servicio caído}
+
+El gateway no propaga el \texttt{500} del servicio ni deja al cliente esperando. Clasifica el fallo:
+
+\begin{table}[H]
+\centering
+\caption{Respuesta del gateway ante fallos del servicio de destino}
+\label{tab:fallos-gw}
+\small
+\begin{tabularx}{\linewidth}{@{}p{4.2cm} p{1.4cm} Y@{}}
+\toprule
+Situación & Código & Lo que recibe el cliente \\
+\midrule
+El servicio no responde en 10 s (POC) & \texttt{504} & \texttt{Problem} \texttt{UPSTREAM\_TIMEOUT}, con \texttt{Retry-After: 15} \\
+\addlinespace
+El servicio responde \texttt{5xx} & \texttt{503} & \texttt{Problem} \texttt{DEPENDENCY\_UNAVAILABLE}; el gateway degrada, no reproduce el error interno \\
+\addlinespace
+El disyuntor está abierto & \texttt{503} & \texttt{Problem} \texttt{DEPENDENCY\_UNAVAILABLE} con el tiempo de recuperación \\
+\addlinespace
+El servicio responde \texttt{4xx} & Igual & Se conserva el código y el \texttt{Problem} del servicio (validación, conflicto, no encontrado) \\
+\addlinespace
+Ruta sin servicio & \texttt{404} & \texttt{Problem} \texttt{RESOURCE\_NOT\_FOUND} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+El disyuntor es por servicio: cinco fallos consecutivos lo abren 15 s; en ese tiempo el gateway
+responde sin llamar, para no saturar al que ya está mal. Pasado el tiempo deja pasar una llamada de
+prueba y, si tiene éxito, vuelve a cerrar. La misma política se aplica en la llamada de
+\texttt{svc-incidencias} a \texttt{svc-directorio}, que se describe en la sección~\ref{sec:resiliencia}.

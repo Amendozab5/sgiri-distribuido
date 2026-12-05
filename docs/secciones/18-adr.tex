@@ -1,0 +1,42 @@
+\section{Nuevos registros de decisiones de arquitectura}
+\label{sec:adr-e2}
+
+Los cuatro ADR nuevos están en \texttt{docs/adr/} y se versionan con el repositorio. El ADR-003
+reemplaza la lista de servicios del ADR-001; el ADR-004 reemplaza el mecanismo de comunicación del
+ADR-002; el ADR-005 cubre la contenerización; el ADR-006 registra la poliglotía por servicio
+(Java para el núcleo y Python para analítica y documentos).
+
+\begin{table}[H]
+\centering
+\caption{ADR de la entrega 2}
+\label{tab:adr-e2}
+\small
+\begin{tabularx}{\linewidth}{@{}p{1.4cm} p{5.6cm} Y@{}}
+\toprule
+ADR & Decisión & Consecuencia principal \\
+\midrule
+ADR-003 & Nueve servicios por área de negocio, una base por servicio y referencias por identificador
+& Se pierden las claves foráneas entre dominios; se gana despliegue y escalado independientes. RF-12
+condiciona la permanencia de \texttt{svc-inventario} \\
+\addlinespace
+ADR-004 & REST/JSON en el borde y en el interior; RabbitMQ para comandos y avisos; Kafka para eventos
+de analítica y auditoría & Un solo estilo de contrato para el equipo; dos intermediarios que operar,
+acotados a los canales declarados \\
+\addlinespace
+ADR-005 & Una imagen multi-stage por servicio; compose con 20 definiciones, dos redes, volúmenes,
+\emph{healthchecks} y claves generadas en un volumen & El sistema se levanta desde un clon; la
+primera construcción tarda y consume memoria, y se acota con un perfil de núcleo \\
+\addlinespace
+ADR-006 & Poliglotía por servicio: Java/Spring Boot para el núcleo y Python/FastAPI para analítica y
+documentos, con el contrato OpenAPI como acoplamiento & Dos cadenas de build y dos imágenes base, a
+cambio de usar la herramienta adecuada en cada carga y poder reescribir un servicio sin tocar el
+contrato \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Los archivos son \texttt{docs/adr/ADR-003-descomposicion-en-servicios.md},
+\texttt{docs/adr/ADR-004-comunicacion-sincronica-asincronica.md} y
+\texttt{docs/adr/ADR-005-estrategia-de-contenarizacion.md}. Cada uno tiene contexto, alternativas,
+decisión, consecuencias y la condición que lo invalidaría, para que la defensa oral pueda explicar no
+solo qué se eligió sino qué se descartó.

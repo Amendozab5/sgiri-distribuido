@@ -74,10 +74,12 @@ Alcance comprometido:
 
 ### 1.3 Stack
 
-Python 3.12 + FastAPI + SQLAlchemy + PostgreSQL 16 + RabbitMQ 3.13 + Redis 7. Un `Dockerfile`
-multi-stage por servicio (etapa `builder` con `pip wheel`, etapa `runtime` con `python:3.12-slim`).
-El gateway se implementa con FastAPI y `httpx`. Nada de secretos en el repositorio: todo por
-variables de entorno y `.env.example` sin valores reales.
+Java 21/Spring Boot 3.5 para el núcleo (gateway, identidad, incidencias, directorio, notificaciones y
+esqueletos de soporte) y Python 3.12/FastAPI para analítica y documentos. Java usa Spring Data JPA,
+Spring AMQP y JJWT; Python usa FastAPI, SQLAlchemy y PyJWT. PostgreSQL 16 + RabbitMQ 3.13 + Redis 7.
+Un `Dockerfile` multi-stage por servicio (Java: Maven + JRE 21; Python: `pip wheel` + `python:3.12-slim`).
+El gateway se implementa con Spring Boot y `java.net.http.HttpClient`. Nada de secretos en el
+repositorio: todo por variables de entorno y `.env.example` sin valores reales.
 
 ---
 
@@ -94,7 +96,7 @@ requisito ya no se puede cumplir.
 | 20:00 | Angello | Commit del plan E2 y de las referencias verificadas | `git log` muestra 2 commits de hoy |
 | 20:00 | Angel y César | Primer commit de E2 (aunque sea una línea): rama `docs/e2-<nombre>` | Cada uno tiene 1 commit hoy |
 | 21:00 | Angello | Confirmar por escrito la entrega de GA-TL-03 en el SGA y guardar captura | `evidencias/acta/2026-12-02_ga-tl-03.png` |
-| 21:30 | César | Agendar la entrevista del jueves y enviar consentimiento + guion | Fecha y hora confirmadas por el entrevistado |
+| 21:30 | Angel | Agendar la entrevista del jueves con su contacto y enviar consentimiento + guion | Fecha y hora confirmadas por el entrevistado |
 | 22:00 | Angel | Crear los issues de E2 en GitHub Projects y asignarlos | Issues #… con criterio de aceptación |
 | 23:00 | Los tres | Revisar que el `.bib` compile y que el PDF siga compilando | `docs/main.pdf` regenerado |
 
@@ -120,7 +122,7 @@ requisito ya no se puede cumplir.
 | 12:00 | César | Validación de `openapi.yaml` en Swagger Editor + captura sin errores | `evidencias/capturas/e2-02-openapi.png` |
 | 13:00 | Angello y César | Llamada con token (200) y sin token (401); César toma las capturas | `e2-03-token.png`, `e2-04-sin-token.png` |
 | 15:00 | Angel | Integrar secciones al `.tex` y compilar | `main.pdf` con las secciones nuevas |
-| 17:00 | Los tres | **Grabar el video** de 5–7 min, cada uno su rol, con la POC en vivo | Enlace de YouTube en `README.md` |
+| 16:30 | Los tres | Revisar el guion del video y repartir las partes | Guion acordado |
 | 20:00 | Los tres | Tercer commit del día + cerrar issues | 3 commits más por integrante |
 
 ### Sábado 5 de diciembre
@@ -132,6 +134,7 @@ requisito ya no se puede cumplir.
 | 11:00 | Angello | Verificar `docker compose up` desde cero en otra carpeta | Levanta y responde |
 | 12:00 | Angel | PDF de **una página** para el SGA con la URL completa en una línea | `docs/sga.pdf` de 1 página |
 | 14:00 | Los tres | Últimos commits, issues cerrados, tabla de aportes con enlaces | Tablero en «Hecho» |
+| 15:00 | Los tres | **Grabar el video** de 5–7 min, cada uno su parte, con la POC en vivo | Enlace de YouTube en `README.md` |
 | 18:00 | Angello | Subir el PDF al SGA y verificar el enlace | Captura de la confirmación |
 | 22:00 | — | Congelar el repositorio | Nada después de las 23:59 |
 
@@ -141,12 +144,38 @@ requisito ya no se puede cumplir.
 
 | Integrante | Rol | Responsabilidad en la E2 | Entregables |
 |---|---|---|---|
-| Angel Daniel Zambrano Yong | Arquitecto y Documentación | C4 nivel 3 actualizado, ADR-003/004/005, registro de cambios, matriz de trazabilidad, CAP/PACELC, riesgos, integración del `.tex`, compilación limpia, PDF del SGA | `docs/secciones/08-*.tex` a `14-*.tex`, `docs/adr/ADR-003..005`, `docs/main.pdf`, `docs/sga.pdf` |
-| Angello Agustín Mendoza Bermello | Líder de Desarrollo | Código de los servicios, gateway, Dockerfiles, `docker-compose.yml`, `.env.example`, prueba de concepto | `src/*`, `gateway/*`, `docker-compose.yml` |
-| César Abraham Macías Vásquez | Responsable de Calidad | Contrato OpenAPI 3, reglas de diseño del API, colección de Postman, validación del contrato, capturas de ejecución, verificación de referencias, acta de entrevista, pruebas | `api/openapi.yaml`, `evidencias/capturas/e2-*`, `docs/referencias/` |
+| Angel Daniel Zambrano Yong | Arquitecto y Documentación | C4 nivel 3 dibujado desde su bosquejo, justificación de la descomposición y de la base por servicio, ADR-003/004/005, registro de cambios, matriz de trazabilidad, CAP/PACELC y riesgos, integración del `.tex`, BITACORA, entrevista de levantamiento y PDF del SGA | `docs/secciones/08-*.tex` a `18-*.tex`, `docs/adr/ADR-003..005`, `docs/main.pdf`, `docs/sga.pdf` |
+| Angello Agustín Mendoza Bermello | Líder de Desarrollo | Dockerfile multi-stage por servicio, `docker-compose.yml`, gateway con rutas/JWT/límite de solicitudes, `.env.example`, código de los servicios de la POC y prueba de concepto | `src/*`, `gateway/*`, `docker-compose.yml`, `.env.example` |
+| César Abraham Macías Vásquez | Responsable de Calidad | Validación del `openapi.yaml` en Swagger Editor, colección de Postman, las 4 capturas, referencias de la E1 corregidas más 4 nuevas, y resiliencia (timeouts, reintentos y disyuntor) | `api/openapi.yaml` (validación), `evidencias/capturas/e2-*`, `docs/referencias/`, `docs/secciones/15` |
+
+El contrato OpenAPI se reparte entre los tres: **cada integrante escribe al menos dos endpoints y los
+confirma con su propia cuenta**. La propuesta de reparto es: Angello, `POST /tickets` y
+`POST /tickets/{id}/assign`; César, `GET /analytics/sla` y `GET /reports/sla`; Angel,
+`GET /technicians` y `GET /clients`. El archivo se integra una vez y cada uno revisa, corrige y
+commitea su parte.
 
 Este reparto es el que el equipo acordó el 1 de diciembre (BITACORA #8). El plan no lo cambia; solo
 lo traduce a fechas y a criterios de terminado.
+
+### 3.1 Traspaso de borradores y autoría
+
+Hay material redactado como apoyo que **no debe confirmarse con la cuenta equivocada**. La tabla dice
+quién es el dueño y qué tiene que hacer antes de commitear.
+
+| Artefacto | Dueño | Estado | Acción antes de commitear |
+|---|---|---|---|
+| `docs/adr/ADR-003..005` | Angel | Borrador de apoyo | Revisar, corregir y reescribir con su criterio; declarar la asistencia de IA |
+| `docs/secciones/08..14, 16..18, 21` | Angel | Borrador de apoyo | Ídem; el C4 y el bosquejo son suyos |
+| `docs/secciones/15` (resiliencia) | César | Borrador de apoyo | Revisar los valores y las tablas; commitear con su cuenta |
+| `docs/referencias.bib` y `docs/referencias/` | César | Ya tiene commits propios (7112f4c, c53b5db, e5c4403) | El verificador `verificar.py` es una herramienta de apoyo, no un aporte suyo |
+| `api/openapi.yaml` | Los tres | Contrato completo redactado como borrador | Cada uno reescribe y confirma al menos dos endpoints con su cuenta |
+| `src/*`, `gateway/*`, `docker-compose.yml`, `.env.example` | Angello | Implementado y probado en local | Commitear y grabar la POC |
+| `docs/secciones/19` (POC) | Angello | Borrador con resultados locales | Agregar las capturas de César y el resultado de `docker compose up` |
+| `docs/diagramas/C4-nivel-3-SGIRI.*` | Angel | Proviene del GA-TL-03 de Angello | **No presentarlo como dibujado por Angel**: o Angel lo redibuja desde su bosquejo, o el equipo lo atribuye a Angello en la portada y en la tabla de aportes |
+
+La regla de la E1 se mantiene: nada generado por IA se presenta como propio. Todo lo que se use se
+declara en la sección de IA, con la herramienta, para qué se usó y cómo se verificó. Cada integrante
+debe poder explicar su parte en la verificación oral, incluido el endpoint que agregó al contrato.
 
 La tabla de aportes se llena con enlaces reales a commits e issues. No se escribe un aporte que no
 tenga un commit o un issue verificable.
@@ -229,7 +258,7 @@ $Prompt = "$env:USERNAME@$env:COMPUTERNAME $(Get-Date -Format 'yyyy-MM-dd HH:mm:
 **Prohibido:** recortar la barra del sistema, cambiar la fecha, pegar respuestas de otra sesión,
 usar capturas de la E1 como si fueran de la E2.
 
-### 6.3 Video (viernes 4/12)
+### 6.3 Video (sábado 5/12)
 
 5 a 7 minutos, los tres con rostro y voz. Guion: 1 min de contexto, 1 min de arquitectura (Angel),
 2 min del contrato y la trazabilidad (César), 2 min de la POC desde `docker compose up` (Angello),
@@ -282,7 +311,7 @@ Plan mínimo de commits por integrante:
 | No se concreta la entrevista | Jueves 12:00 sin confirmación | Encuesta con ≥15 respuestas y acta que declare el motivo; se citan `[Encuesta, ítem #]` |
 | Los tres no commitean hoy | 23:00 con menos de 3 commits del día | Se registra el hecho y se recupera con dos commits diarios; el requisito de 4 días ya no se recupera |
 | `docker compose up` no levanta en la máquina de otro | Falla el sábado al clonar | Se reduce la POC al mínimo (gateway + 2 servicios + 1 base + broker) y se documenta |
-| El video se graba mal o tarde | Viernes 17:00 sin video | Se graba el sábado en la mañana; el enlace se sube antes de las 18:00 |
+| El video se graba mal o tarde | Sábado 14:00 sin video | Se graba el sábado a las 15:00; el enlace se sube antes de las 18:00 |
 | La compilación arrastra desbordes | `main.log` con `Overfull` el sábado | Se corrige tabla por tabla; se sacrifica el anexo largo, no la matriz |
 | Se descubre una referencia mala al final | El verificador falla | Se elimina la referencia y se cita otra ya verificada; nunca se “arregla” el dato a mano |
 

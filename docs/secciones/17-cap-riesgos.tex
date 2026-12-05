@@ -1,0 +1,109 @@
+\section{Actualización del análisis CAP y PACELC, y de los riesgos}
+\label{sec:cap-e2}
+
+\subsection{CAP y PACELC con la nueva arquitectura}
+
+La E1 analizaba cinco contenedores y una base. Con nueve bases, la pregunta ya no es «qué prioriza el
+sistema» sino «qué prioriza cada servicio cuando la red se parte». La tabla se lee por dato crítico y
+conserva la notación: CP o AP en partición; EC o EL cuando no la hay.
+
+\begin{longtable}{@{}p{3.0cm} p{4.6cm} p{4.6cm}@{}}
+\caption{Decisión CAP/PACELC por dato y servicio}
+\label{tab:cap-e2}\\
+\toprule
+Dato y servicio & En partición (CAP) & Sin partición (PACELC) \\
+\midrule
+\endfirsthead
+\toprule
+Dato y servicio & En partición (CAP) & Sin partición (PACELC) \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Estado del ticket (\texttt{svc-incidencias}) & \textbf{CP}: se rechaza la escritura antes que aceptar
+un estado dudoso & \textbf{EC}: se confirma antes de responder; el técnico nunca ve un estado falso \\
+\addlinespace
+Asignación al técnico (\texttt{svc-incidencias}) & \textbf{CP}: no se asigna sin confirmar que el
+técnico existe y está activo & \textbf{EC}: consistencia antes que latencia; si el directorio no
+responde, el ticket queda abierto \\
+\addlinespace
+Sesión y credenciales (\texttt{svc-identidad}) & \textbf{CP}: no se acepta un token que no se pueda
+verificar & \textbf{EC}: la verificación de firma es local y rápida; la revocación es consistente \\
+\addlinespace
+Stock (\texttt{svc-inventario}) & \textbf{CP}: no se descuenta dos veces el mismo repuesto &
+\textbf{EC}: el movimiento se confirma antes de responder \\
+\addlinespace
+Notificaciones (\texttt{svc-notificaciones}) & \textbf{AP}: se acepta el evento y se entrega cuando
+vuelva la red & \textbf{EL}: latencia antes que consistencia; el aviso puede llegar tarde \\
+\addlinespace
+Analítica (\texttt{svc-analitica}) & \textbf{AP}: se responde con la última proyección conocida &
+\textbf{EL}: el reporte puede estar unos segundos atrasado \\
+\addlinespace
+Auditoría (\texttt{svc-auditoria}) & \textbf{AP}: se registra localmente y se replica después &
+\textbf{EL}: ningún cambio se pierde del registro \\
+\addlinespace
+Documentos (\texttt{svc-documentos}) & \textbf{CP} para los metadatos; \textbf{AP} para los bytes &
+\textbf{EC} para el metadato; \textbf{EL} para la subida del archivo \\
+\addlinespace
+Directorio (\texttt{svc-directorio}) & \textbf{AP}: se responde con la última copia conocida &
+\textbf{EL}: la disponibilidad del técnico puede estar desactualizada por segundos \\
+\end{longtable}
+
+\subsection{Qué cambia respecto de la E1}
+
+El cambio principal es que la consistencia fuerte ya no se pide al sistema completo, sino a los datos
+que la necesitan. El ticket y la asignación son CP/EC; la notificación, la analítica y la auditoría
+son AP/EL. Esa separación es la que permite que un reporte pesado no bloquee el alta y que una caída
+de la analítica no detenga la operación.
+
+El segundo cambio es la aparición de un dato nuevo: el stock. En la E1 no existía; con
+\texttt{svc-inventario} hay que decidir qué pasa si dos técnicos consumen el último repuesto a la vez.
+Se elige CP: el movimiento se rechaza con \texttt{422} \texttt{STOCK\_INSUFFICIENT} y se compensa la
+visita, antes que aceptar un stock negativo.
+
+\subsection{Riesgos nuevos y su mitigación}
+
+\begin{longtable}{@{}p{0.9cm} p{4.3cm} p{1.1cm} p{1.2cm} p{5.9cm}@{}}
+\caption{Riesgos incorporados en la E2}
+\label{tab:riesgos-e2}\\
+\toprule
+ID & Riesgo & Prob. & Impacto & Mitigación verificable \\
+\midrule
+\endfirsthead
+\toprule
+ID & Riesgo & Prob. & Impacto & Mitigación verificable \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+R-06 & Nueve bases que respaldar: una restauración incompleta deja un servicio sin datos & Media & Alto
+& Respaldo diario por volumen, restauración probada en un entorno limpio y inventario de bases en el
+README \\
+\addlinespace
+R-07 & El gateway es un punto único: si se cae, no entra ninguna petición & Media & Muy alto & Dos
+réplicas detrás de un balanceador en producción; en la POC se documenta la limitación y el
+\emph{healthcheck} permite reiniciarlo \\
+\addlinespace
+R-08 & Pérdida de un evento entre el \texttt{commit} y la publicación, porque la POC no usa
+\emph{outbox} & Media & Medio & Aceptar la pérdida solo en notificaciones; implementar outbox
+transaccional en la E3; el ticket nunca se pierde \\
+\addlinespace
+R-09 & Fuga o pérdida de la clave privada JWT & Baja & Muy alto & La clave solo se monta en identidad;
+se genera en un volumen; rotación documentada y revocación de sesiones \\
+\addlinespace
+R-10 & Los 23 contenedores no caben en el equipo de la demostración & Media & Medio & Perfil de
+núcleo con siete contenedores; el compose completo se usa en un equipo con 8 GB o más \\
+\addlinespace
+R-11 & Deriva entre el contrato OpenAPI y el código & Media & Alto & El contrato se valida en CI y la
+prueba de integración recorre los \emph{endpoints}; cualquier cambio de ruta obliga a actualizar
+ambos \\
+\addlinespace
+R-12 & Un consumidor procesa dos veces el mismo evento & Media & Medio & Deduplicación por
+\texttt{eventId} y operaciones idempotentes en la base del consumidor \\
+\end{longtable}
+
+Los riesgos R-01 a R-05 de la E1 siguen vigentes. R-01 (transición inválida) se mitiga con la máquina
+de estados y la prueba que devuelve \texttt{409}; R-02 (despliegue con una sola instancia) se reduce
+con réplicas por servicio; R-03 (alta dependiente de adjuntos) se elimina al separar documentos del
+alta; R-04 (desincronización) se acota con eventos idempotentes; R-05 (conectividad móvil) se mantiene
+como restricción de la aplicación de campo.

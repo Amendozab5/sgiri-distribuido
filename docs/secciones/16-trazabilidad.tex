@@ -1,65 +1,91 @@
-\section{Matriz de trazabilidad (E2)}
+\section{Matriz de trazabilidad}
 \label{sec:trazabilidad-e2}
 
-La tabla~\ref{tab:matriz-trazabilidad-e2} vincula cada requisito funcional canónico de la E1
-(\texttt{RF-01} a \texttt{RF-11}) con el microservicio responsable dentro de la arquitectura de
-contenedores, el \emph{endpoint} REST o evento asíncrono que lo materializa y su estado en la prueba
-de concepto (POC) de la E2. Todos los servicios de la arquitectura quedan cubiertos por al menos un
-requisito o capacidad operativa verificable.
+La matriz se lee en dos direcciones. Primero, cada requisito funcional de la E1 tiene un servicio y una
+interfaz que lo implementa; segundo, cada servicio de la arquitectura atiende al menos un requisito.
+La segunda comprobación está al final de la sección.
 
-{\footnotesize\sloppy
-\begin{longtable}{@{}c >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{2.4cm}@{}}
-\caption{Matriz de trazabilidad entre requisitos, servicios y contrato API}\\
-\label{tab:matriz-trazabilidad-e2}\\
+\begin{longtable}{@{}p{1.1cm} p{3.6cm} p{2.6cm} p{4.6cm} p{2.6cm}@{}}
+\caption{Trazabilidad requisito $\rightarrow$ servicio $\rightarrow$ endpoint o evento}
+\label{tab:trazabilidad-e2}\\
 \toprule
-ID & Requisito resumido & Servicio(s) & Endpoint o evento & Estado E2 \\
+RF & Necesidad & Servicio & Endpoint o evento & RNF \\
 \midrule
 \endfirsthead
 \toprule
-ID & Requisito resumido & Servicio(s) & Endpoint o evento & Estado E2 \\
+RF & Necesidad & Servicio & Endpoint o evento & RNF \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-RF-01 & Registrar incidencia con datos mínimos & \path{gateway}, \path{svc-incidencias} &
-\texttt{POST} \path{/api/v1/tickets} & Contrato + POC \\
+RF-01 & Registrar la incidencia con los datos mínimos & \texttt{svc-incidencias} &
+\texttt{POST /tickets}; evento \texttt{ticket.creado} & RNF-02, RNF-07 \\
 \addlinespace
-RF-02 & Ver técnicos disponibles y carga & \path{svc-directorio} &
-\texttt{GET} \path{/api/v1/tecnicos} & Implementado \\
+RF-02 & Ver técnicos disponibles con su carga & \texttt{svc-directorio} &
+\texttt{GET /technicians?available=true} & RNF-03 \\
 \addlinespace
-RF-03 & Asignar ticket y notificar al técnico & \path{svc-incidencias}, \path{svc-notificaciones} &
-\texttt{PATCH} \path{/api/v1/tickets/{id}} y evento \path{ticket.creado} (AMQP) & Contrato + broker \\
+RF-03 & Asignar y notificar sin llamadas extra & \texttt{svc-incidencias},
+\texttt{svc-notificaciones} & \texttt{POST /tickets/\{id\}/assign}; evento \texttt{ticket.asignado} &
+RNF-02 \\
 \addlinespace
-RF-04 & Ver cola ordenada por SLA & \path{svc-incidencias}, \path{svc-campo} &
-\texttt{GET} \path{/api/v1/tickets} (orden SLA) & Diseñado (C4 L3) \\
+RF-04 & Cola de trabajo ordenada por vencimiento del SLA & \texttt{svc-campo},
+\texttt{svc-incidencias} & \texttt{GET /visits?technicianId}; \texttt{GET /tickets?technicianId} &
+RNF-03 \\
 \addlinespace
-RF-05 & Actualizar estado desde móvil & \path{svc-campo}, \path{svc-incidencias} &
-\texttt{PATCH} \path{/api/v1/tickets/{id}/estado} & Contrato definido \\
+RF-05 & Actualizar el estado desde el móvil & \texttt{svc-incidencias} &
+\texttt{POST /tickets/\{id\}/status}; evento \texttt{ticket.estado\_cambiado} & RNF-09 \\
 \addlinespace
-RF-06 & Adjuntar fotografía del cierre & \path{svc-documentos}, \path{svc-incidencias} &
-Evento \path{adjunto.pendiente} (AMQP) & Diseñado (E2/E3) \\
+RF-06 & Adjuntar la foto del trabajo & \texttt{svc-documentos} & \texttt{POST /documents};
+evento \texttt{documento.cargado} & RNF-02 \\
 \addlinespace
-RF-07 & Consultar estado por número de ticket & \path{gateway}, \path{svc-incidencias} &
-\texttt{GET} \path{/api/v1/tickets/{id}} & Implementado \\
+RF-07 & Consultar el estado con el número de ticket & \texttt{svc-incidencias} &
+\texttt{GET /public/tickets/\{numero\}} & RNF-05 \\
 \addlinespace
-RF-08 & Reporte de cumplimiento SLA & \path{svc-analitica} &
-Proyección CQRS desde eventos de cierre & Diseñado (E3) \\
+RF-08 & Ver el cumplimiento del SLA por técnico y periodo & \texttt{svc-analitica} &
+\texttt{GET /analytics/sla}; \texttt{GET /reports/sla} & RNF-03 \\
 \addlinespace
-RF-09 & Reasignar ticket vencido con motivo & \path{svc-incidencias}, \path{svc-auditoria} &
-\texttt{PATCH} \path{/api/v1/tickets/{id}/estado} y registro inmutable & Contrato + C4 L3 \\
+RF-09 & Reasignar un ticket vencido & \texttt{svc-incidencias}, \texttt{svc-notificaciones} &
+\texttt{POST /tickets/\{id\}/assign}; evento \texttt{ticket.asignado} & RNF-02 \\
 \addlinespace
-RF-10 & Crear y desactivar cuentas de técnicos & \path{svc-identidad}, \path{svc-directorio} &
-\texttt{POST} \path{/api/v1/auth/login} y gestión de cuentas & Contrato + POC \\
+RF-10 & Crear y desactivar cuentas de técnicos & \texttt{svc-identidad}, \texttt{svc-directorio} &
+\texttt{POST /auth/password/*}; \texttt{POST/PATCH /technicians} & RNF-05 \\
 \addlinespace
-RF-11 & Rechazar transición de estado inválida & \path{svc-incidencias}, \path{svc-auditoria} &
-\texttt{PATCH} \path{/api/v1/tickets/{id}/estado} (\texttt{409}) & Contrato + pruebas \\
-\end{longtable}}
+RF-11 & Rechazar una transición de estado no permitida & \texttt{svc-incidencias},
+\texttt{svc-auditoria} & \texttt{POST /tickets/\{id\}/status} con \texttt{409}; evento auditado &
+RNF-01 \\
+\addlinespace
+RF-12 & Registrar el consumo de repuestos al cerrar & \texttt{svc-inventario}, \texttt{svc-campo} &
+\texttt{POST /inventory/movements}; evento \texttt{visita.finalizada} & RNF-04 \\
+\end{longtable}
 
-\subsection{Cobertura adicional de servicios transversales}
+La matriz de César para RF-01 a RF-11 se consolidó en esta tabla; las rutas se unificaron al
+contrato completo (\texttt{/technicians}, \texttt{/tickets/\{id\}/status}).
 
-De acuerdo con la descomposición del taller GA-TL-03 (\path{docs/PLAN-E2.md}), el servicio
-\path{svc-inventario} queda previsto para la gestión de repuestos en campo (sujeto a confirmación
-mediante el levantamiento de información); de no confirmarse en la entrevista, se fusionará con
-\path{svc-campo} en la entrega E3 sin alterar la trazabilidad de \texttt{RF-01} a \texttt{RF-11}.
-Por su parte, el \texttt{gateway} atiende transversalmente la autenticación JWT (\texttt{RNF-05}),
-los límites de tasa (\texttt{RNF-04}) y la propagación de \path{X-Correlation-Id}.
+\subsection*{Comprobación inversa: ningún servicio sin requisito}
+
+\begin{table}[H]
+\centering
+\caption{Servicio $\rightarrow$ requisito que justifica su existencia}
+\label{tab:inversa}
+\small
+\begin{tabularx}{\linewidth}{@{}p{3.0cm} Y@{}}
+\toprule
+Servicio & Requisito(s) \\
+\midrule
+\texttt{svc-identidad} & RF-10 (cuentas y acceso) \\
+\texttt{svc-incidencias} & RF-01, RF-03, RF-05, RF-08, RF-09, RF-11 \\
+\texttt{svc-campo} & RF-04, RF-05 (trabajo en campo y sin conexión) \\
+\texttt{svc-inventario} & RF-12 (consumo de repuestos) \\
+\texttt{svc-directorio} & RF-02, RF-07 (técnicos y datos del cliente) \\
+\texttt{svc-documentos} & RF-06 (evidencias) \\
+\texttt{svc-notificaciones} & RF-03, RF-05, RF-09 (avisos) \\
+\texttt{svc-analitica} & RF-08 (reporte de SLA) \\
+\texttt{svc-auditoria} & RF-11 (registro del intento inválido) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Ningún RF queda sin servicio y ningún servicio queda sin RF. La única dependencia es RF-12: si la
+entrevista del 3/12 no confirma el uso de repuestos, \texttt{svc-inventario} se retira y la matriz se
+reduce a once requisitos y ocho servicios, como se registra en el ADR-003. La decisión se toma con el
+acta, no con una suposición.

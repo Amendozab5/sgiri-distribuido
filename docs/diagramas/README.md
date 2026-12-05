@@ -24,6 +24,16 @@ Exportaciones: PNG a 300 dpi en `../figuras/` con el mismo nombre base. No se ex
 - No se agregan componentes que no existan en `src/` o que no estén planificados en el plan del
   proyecto: un contenedor dibujado es un compromiso, no una ilustración.
 
+## C4 de nivel 3 de la E2
+
+`C4-nivel-3-SGIRI.drawio` y `C4-nivel-3-SGIRI.png` son la versión revisada en el GA-TL-03, autoría
+de **Angello Mendoza**. Se incorporan como insumo de referencia para la E2.
+
+El responsable del C4 de la E2 es **Angel Zambrano**: debe redibujarlo desde su bosquejo a mano y
+reemplazar estos archivos, o el equipo debe atribuir el diagrama a Angello en la portada y en la
+tabla de aportes. No se presenta como dibujado por quien no lo dibujó: la verificación oral puede
+pedir explicar por qué cada caja está donde está.
+
 ## Regla de coherencia
 
 Si un diagrama cambia, se actualizan en el mismo *pull request*: la tabla de comunicación, el ADR

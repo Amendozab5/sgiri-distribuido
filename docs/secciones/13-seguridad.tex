@@ -1,0 +1,109 @@
+\section{Seguridad entre servicios}
+\label{sec:seguridad}
+
+\subsection{Emisión del token}
+
+Solo \texttt{svc-identidad} firma tokens. Usa RSA de 2048 bits con el algoritmo RS256: la clave
+privada nunca sale del volumen \texttt{jwt-private}, que solo se monta en ese contenedor. El
+\emph{access token} dura 15 minutos y lleva \texttt{sub}, \texttt{role}, \texttt{iss},
+\texttt{aud}, \texttt{iat}, \texttt{exp} y \texttt{jti}. El \emph{refresh token} es un valor opaco de
+48 bytes; en la base solo se guarda su SHA-256, dura 7 días y es de un solo uso.
+
+\begin{table}[H]
+\centering
+\caption{Ciclo de vida de los tokens}
+\label{tab:tokens}
+\small
+\begin{tabularx}{\linewidth}{@{}p{3.0cm} Y@{}}
+\toprule
+Etapa & Cómo se hace \\
+\midrule
+Emisión & \texttt{POST /auth/login} verifica el hash bcrypt y emite el par; el refresh se guarda hasheado \\
+\addlinespace
+Verificación & El gateway y cada servicio validan la firma RS256 con la clave pública y comprueban \texttt{iss}, \texttt{aud}, \texttt{exp} y \texttt{jti} \\
+\addlinespace
+Renovación & \texttt{POST /auth/refresh} revoca el refresh usado y emite uno nuevo (rotación); un refresh reutilizado invalida la sesión \\
+\addlinespace
+Revocación & \texttt{POST /auth/logout} marca el refresh como revocado; el cambio de contraseña revoca todas las sesiones del usuario \\
+\addlinespace
+Expiración & El access caduca a los 15 min; el cliente renueva o vuelve a iniciar sesión \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Verificación en dos capas}
+
+El gateway valida el token antes de enrutar y añade \texttt{X-User-Id} y \texttt{X-User-Role}. Los
+servicios \textbf{vuelven a validar} la firma y los claims: si alguien llegara a la red interna sin
+pasar por el gateway, el servicio seguiría rechazando la petición. Las cabeceras \texttt{X-User-*}
+solo se aceptan después de esa validación y no se confían si vienen del exterior.
+
+La red \texttt{interno} no tiene salida a Internet y ningún servicio publica puertos al host; solo el
+gateway está en \texttt{borde}. En producción, el borde termina TLS~1.3 y la comunicación interna usa
+mTLS; en la POC local el tráfico viaja sin TLS dentro de la red de Docker, y así se declara para no
+presentar como cifrado lo que no lo está.
+
+\subsection{Quién guarda las credenciales}
+
+\texttt{svc-identidad} es el único servicio con la tabla de usuarios y credenciales. Las contraseñas
+se guardan con bcrypt y coste 12; nunca en texto plano ni con un hash reversible. Los tokens de
+recuperación son de un solo uso, duran 30 minutos y también se guardan hasheados. Ningún otro
+servicio recibe la contraseña ni el hash: el resto solo ve el \texttt{sub} y el rol del token.
+
+\subsection{Protección de secretos}
+
+\begin{table}[H]
+\centering
+\caption{Secretos y su tratamiento}
+\label{tab:secretos}
+\small
+\begin{tabularx}{\linewidth}{@{}p{3.2cm} p{4.0cm} Y@{}}
+\toprule
+Secreto & Dónde vive & Cómo se protege \\
+\midrule
+Clave privada JWT & Volumen \texttt{jwt-private} & La genera el servicio \texttt{claves} al arrancar; solo la monta \texttt{svc-identidad}; nunca se versiona \\
+\addlinespace
+Clave pública JWT & Volumen \texttt{jwt-public} & Se monta en lectura en gateway y servicios; no es secreta, pero se genera, no se copia \\
+\addlinespace
+Contraseña de PostgreSQL & \texttt{.env} & \texttt{.env} está en \texttt{.gitignore}; compose exige la variable con \texttt{\$\{VAR:?\}} y no arranca sin ella \\
+\addlinespace
+Contraseña de RabbitMQ & \texttt{.env} & Igual que la anterior; el usuario por defecto es \texttt{sgiri} \\
+\addlinespace
+Contraseña semilla de usuarios & \texttt{.env} & Solo para la POC; se cambia antes de la demostración y no se versiona \\
+\addlinespace
+Token de una API externa & Gestor de secretos & No se usa en la POC; si se agrega, va al gestor, nunca al repositorio \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+El repositorio no contiene contraseñas, claves ni tokens reales. \texttt{.env.example} solo tiene
+marcadores; las claves \texttt{.pem} están en \texttt{.gitignore}; el compose falla si falta una
+variable obligatoria. Antes de cada \emph{push} se revisa con \texttt{git grep} que no aparezcan
+valores junto a las palabras \texttt{password}, \texttt{secret} o \texttt{token}, y se confirma que
+las claves sigan fuera del índice.
+
+\subsection{Amenazas y mitigaciones}
+
+\begin{table}[H]
+\centering
+\caption{Amenazas consideradas sobre la autenticación}
+\label{tab:amenazas}
+\small
+\begin{tabularx}{\linewidth}{@{}p{3.6cm} Y@{}}
+\toprule
+Amenaza & Mitigación \\
+\midrule
+Robo de un access token & Vida de 15 min, verificación de firma y revocación del refresh; el token no se guarda en el servidor \\
+\addlinespace
+Reutilización de un refresh token & Rotación de un solo uso: el segundo intento invalida la sesión \\
+\addlinespace
+Fuerza bruta contra el login & Cuota de 10 intentos por minuto por IP y respuesta \texttt{401} sin revelar si el usuario existe \\
+\addlinespace
+Fuga de la clave privada & Solo el contenedor de identidad la monta; en producción iría a un gestor de secretos con auditoría \\
+\addlinespace
+Suplantación en la red interna & Los servicios revalidan el JWT; las cabeceras de identidad no se confían desde fuera \\
+\addlinespace
+Contenedor comprometido & Usuario \texttt{app} sin privilegios, imagen mínima y red interna sin salida \\
+\bottomrule
+\end{tabularx}
+\end{table}

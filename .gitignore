@@ -48,8 +48,16 @@ application-local.properties
 Thumbs.db
 desktop.ini
 
+# --- Python -------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
 # --- Respaldos y temporales --------------------------------------------
 *.backup
 *.bak
 *.tmp
+*.db
+.prueba/
 ~$*

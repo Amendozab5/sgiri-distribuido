@@ -1,107 +1,202 @@
-﻿# SGIRI Distribuido — Sistema de Gestión de Incidencias
+# SGIRI Distribuido — Sistema de Gestión de Incidencias
 
 Proyecto Fin de Curso (PFC) de **Aplicaciones Distribuidas**, 7.º nivel, paralelo B.
-Entrega **TA-PFC-E1**: definición, requisitos y arquitectura base del sistema distribuido.
-Cierre de la entrega: **domingo 22 de noviembre de 2026, 23:59**.
+Entrega **TA-PFC-E2**: arquitectura de microservicios, contrato del API y estrategia de
+contenerización. Cierre: **sábado 5 de diciembre de 2026, 23:59**.
 
-SGIRI resuelve la gestión de incidencias técnicas de un proveedor de servicios de internet: alta
-del ticket, asignación al técnico, seguimiento del SLA y comunicación con el cliente. El sistema se
-construye como **microservicios** porque los usuarios (técnicos de campo, mesa de ayuda y clientes)
-están distribuidos, el servicio debe seguir operando fuera del horario de oficina y cada módulo
-necesita desplegarse sin detener los demás.
+SGIRI resuelve la gestión de incidencias técnicas de un proveedor de servicios de internet: alta del
+ticket, asignación al técnico, seguimiento del SLA y comunicación con el cliente. El sistema se
+construye como **nueve microservicios políglotas**: Java 21/Spring Boot para el núcleo transaccional y
+Python 3.12/FastAPI para analítica y documentos, con una base por servicio, un API Gateway como único
+punto de entrada y mensajería asíncrona para los efectos que no deben bloquear la respuesta.
 
-> **Estado:** E1 en construcción. La estructura, el documento LaTeX y los ADR ya están
-> versionados; el esqueleto de `src/` lo implementa el Líder de Desarrollo según
-> `src/README.md`.
+> **Estado:** E2 implementada en Java 21/Spring Boot 3.5 y Python 3.12/FastAPI, verificada en
+> contenedores (19/19 el 2/12/2026, con los 19 contenedores en `healthy` y el generador de claves
+> terminado). Las capturas oficiales con usuario, máquina y fecha se toman el 4/12 y el video se
+> enlaza al final.
 
 ## Integrantes y roles
 
 | Integrante | GitHub | Rol | Responsable de |
 |---|---|---|---|
-| Zambrano Yong Angel Daniel | [@iMouraad](https://github.com/iMouraad) | Arquitecto **y** Responsable de Documentación | Diagramas C4, ADR-001 y ADR-002, modelo de comunicación, análisis CAP/PACELC, justificación distribuida, integración del documento, tablero, bitácora |
-| Mendoza Bermello Angello Agustín | [@Amendozab5](https://github.com/Amendozab5) | Líder de Desarrollo | Esqueleto en `src/`, comunicación entre servicios, instrucciones de ejecución, capturas |
-| Macías Vásquez César Abraham | [@CesarMacias007](https://github.com/CesarMacias007) | Responsable de Calidad | Historias de usuario, requisitos no funcionales con ISO/IEC 25010, riesgos, trabajos relacionados, pruebas y revisión de coherencia |
+| Zambrano Yong Angel Daniel | [@iMouraad](https://github.com/iMouraad) | Arquitecto y Documentación | C4 nivel 3, ADR-003 a 005, registro de cambios, trazabilidad, CAP/PACELC, riesgos, documento LaTeX, bitácora y entrevista de levantamiento |
+| Mendoza Bermello Angello Agustín | [@Amendozab5](https://github.com/Amendozab5) | Líder de Desarrollo | Dockerfiles, `docker-compose.yml`, API Gateway, JWT y cuota, código de los servicios y prueba de concepto |
+| Macías Vásquez César Abraham | [@CesarMacias007](https://github.com/CesarMacias007) | Responsable de Calidad | Validación del OpenAPI en Swagger Editor, colección de Postman, capturas, referencias y resiliencia |
 
-Equipo de tres integrantes: el Arquitecto asume además el rol de Documentación.
+Repositorio: <https://github.com/Amendozab5/sgiri-distribuido>
 
-Repositorio: <https://github.com/Amendozab5/sgiri-distribuido> · Colaboradores con permiso de
-escritura: `@CesarMacias007` y `@iMouraad`.
+## Arquitectura en una vista
+
+```
+Cliente web / móvil
+        │  HTTPS · REST/JSON
+        ▼
+   API Gateway  (JWT RS256, cuota, disyuntor, X-Correlation-Id)
+        │
+        ├── svc-identidad      → PostgreSQL sgiri_identidad
+        ├── svc-incidencias    → PostgreSQL sgiri_incidencias
+        ├── svc-directorio     → PostgreSQL sgiri_directorio
+        ├── svc-campo          → PostgreSQL sgiri_campo
+        ├── svc-inventario     → PostgreSQL sgiri_inventario
+        ├── svc-documentos     → PostgreSQL sgiri_documentos
+        ├── svc-notificaciones → PostgreSQL sgiri_notificaciones
+        ├── svc-analitica      → PostgreSQL sgiri_analitica
+        └── svc-auditoria      → PostgreSQL sgiri_auditoria
+
+Mensajería: RabbitMQ (comandos y avisos) · Kafka (eventos de analítica y auditoría) · Redis (cuotas)
+```
+
+El diagrama de componentes C4 de nivel 3 está en
+[`docs/diagramas/C4-nivel-3-SGIRI.png`](docs/diagramas/C4-nivel-3-SGIRI.png) y su archivo editable en
+[`docs/diagramas/C4-nivel-3-SGIRI.drawio`](docs/diagramas/C4-nivel-3-SGIRI.drawio).
 
 ## Estructura del repositorio
 
 ```
-/                       README.md, BITACORA.md, .gitignore
-/src/                   servicios del esqueleto (Java 21 + Spring Boot)
-/docs/                  main.tex, referencias.bib, secciones/, figuras/, PDF compilado
-/docs/adr/              ADR-001 y ADR-002 en Markdown
-/docs/diagramas/        archivos editables .drawio y sus exportaciones
-/evidencias/            acta o encuesta, fotografías de sesiones y capturas de ejecución
+/api/openapi.yaml           contrato OpenAPI 3.0.3
+/gateway/                   código y Dockerfile del API Gateway
+/src/<servicio>/            código y Dockerfile de cada microservicio
+/src/comun/                 librería compartida de los servicios Java
+/py/                        librería compartida de los servicios Python
+/docs/                      main.tex, secciones, PDF compilado, SGA
+/docs/adr/                  ADR-001 a ADR-005
+/docs/diagramas/            C4 editable y exportado
+/docs/referencias/          verificador y respaldo de Crossref
+/evidencias/                fotos, capturas y acta
+/scripts/prueba_poc.ps1      prueba de humo contra docker compose
+docker-compose.yml          todos los contenedores
+.env.example                variables sin valores reales
+BITACORA.md                 sesiones y decisiones
 ```
 
-## Documento LaTeX
+## Levantar el sistema con Docker
 
-Archivo principal: `docs/main.tex`. Bibliografía: `docs/referencias.bib` (biblatex + biber,
-estilo IEEE). El PDF compilado se versiona en `docs/main.pdf`.
-
-**Dependencias:** TeX Live o MiKTeX con `pdflatex`, `biber` y los paquetes `babel-spanish`,
-`biblatex`, `biblatex-ieee`, `csquotes`, `booktabs`, `tabularx`, `lmodern`, `microtype`,
-`caption`, `xcolor` y `hyperref`.
-
-**Orden de compilación** (desde `docs/`):
+Requisitos: Docker Desktop con al menos 8 GB asignados y `docker compose` v2. Para compilar fuera de
+Docker hacen falta JDK 21 y Maven 3.9.
 
 ```bash
-pdflatex main.tex
+cp .env.example .env
+# Editar .env y cambiar POSTGRES_PASSWORD, SEED_PASSWORD y RABBITMQ_PASSWORD.
+# Usar contraseñas sin @ : / ? # para que la URL de PostgreSQL siga siendo válida.
+
+docker compose up --build -d
+docker compose ps          # esperar a que todos los contenedores digan healthy
+```
+
+La primera construcción tarda varios minutos porque compila los nueve módulos Java con Maven y las
+dependencias de los dos servicios Python. La caché de BuildKit reutiliza `/root/.m2` y la de pip entre
+servicios, así que las reconstrucciones son mucho más rápidas.
+El orden de arranque lo garantizan los `healthchecks`: primero `claves`, después las bases, luego los
+servicios y al final el gateway.
+
+### Probar el flujo
+
+```bash
+# 1. Login (público)
+curl -s -X POST http://localhost:8080/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"agente01@sgiri.example","password":"<SEED_PASSWORD>"}'
+
+# 2. Guardar el accessToken y consultar un ticket
+curl -i http://localhost:8080/api/v1/tickets/<TICKET_ID> \
+  -H "Authorization: Bearer <ACCESS_TOKEN>"
+
+# 3. Sin token debe responder 401
+curl -i http://localhost:8080/api/v1/tickets/1
+
+# 4. Consulta pública por número, sin token
+curl -i http://localhost:8080/api/v1/public/tickets/SGIRI-2026-000001
+```
+
+El gateway publica el puerto **8080**. Ningún servicio de dominio publica puertos: solo se llega a
+ellos por la red interna.
+
+### Levantar solo una parte
+
+El gateway espera a los nueve servicios y a Redis, así que no se puede omitir ninguno si se quiere
+probar el flujo completo. El compose entero son 20 definiciones (19 contenedores en ejecución más el
+generador de claves, que termina). Si solo se quiere validar un servicio aislado, se puede levantar su
+base y su servicio, pero el gateway no arrancará hasta que los nueve estén saludables.
+
+## Prueba de la POC
+
+Con el compose levantado, el script recorre login, ticket, asignación, transición inválida, consulta
+pública, notificación por RabbitMQ y los nueve servicios:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prueba_poc.ps1
+```
+
+Salida esperada: `19/19 comprobaciones OK en contenedores`.
+
+## Validar el contrato
+
+```bash
+pnpm dlx @redocly/cli lint api/openapi.yaml
+# ..\api\openapi.yaml: validated in 115ms
+# Woohoo! Your API description is valid.
+```
+
+También se puede abrir `api/openapi.yaml` en <https://editor.swagger.io>. El contrato incluye
+`securitySchemes`, ejemplos de solicitud y respuesta, paginación y el formato único de errores.
+
+## Verificar las referencias
+
+```bash
+python docs/referencias/verificar.py
+# 23/23 entradas coinciden con Crossref.
+```
+
+Cada entrada con DOI se compara contra `https://api.crossref.org/works/<DOI>`; la respuesta queda en
+`docs/referencias/crossref/`. Si un dato no coincide, el script termina con código 1 y no se debe citar.
+
+## Compilar el documento
+
+Archivo principal: `docs/main.tex`. Bibliografía: `docs/referencias.bib` (biblatex + biber, estilo
+IEEE). El PDF compilado se versiona en `docs/main.pdf`.
+
+Dependencias: TeX Live o MiKTeX con `pdflatex`, `biber`, `babel-spanish`, `biblatex`,
+`biblatex-ieee`, `csquotes`, `booktabs`, `tabularx`, `lmodern`, `microtype`, `caption`, `xcolor` y
+`hyperref`.
+
+Desde `docs/`:
+
+```bash
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
 biber main
-pdflatex main.tex
-pdflatex main.tex
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
 ```
 
-Se compila desde cero al clonar el repositorio: no hay rutas absolutas ni archivos fuera de
-`docs/`. Las figuras viven en `docs/figuras/` y se referencian con ruta relativa.
+Se compila desde cero al clonar: no hay rutas absolutas ni archivos fuera de `docs/`.
 
-## Ejecución del esqueleto
+## Evidencias
 
-Verificado el 22 de noviembre de 2026. Requiere Python 3.10 o superior y nada más.
+- `evidencias/fotos/`: dos fotografías de la sesión de diseño, con los integrantes y la fecha visibles.
+- `evidencias/capturas/`: compose saludable, contrato validado, llamada con token y llamada sin token.
+- `evidencias/acta/`: acta o audio con consentimiento de la entrevista.
+- `BITACORA.md`: sesiones, decisiones y problemas resueltos.
 
-```bash
-# Terminal 1 — servicio proveedor
-cd src/servicio_tecnicos && python app.py       # http://localhost:8081
-
-# Terminal 2 — servicio consumidor
-cd src/servicio_incidencias && python app.py    # http://localhost:8082
-
-# Verificación
-curl -i http://localhost:8082/api/incidencias/1
-```
-
-Con el servicio de técnicos apagado, la misma llamada responde `503` (degradación controlada),
-no `500`. El detalle está en [`src/README.md`](src/README.md).
+Cada captura debe mostrar el usuario en el prompt, el nombre de la máquina y la fecha y hora del
+sistema en la misma imagen. No se recortan ni se editan.
 
 ## Video de presentación
 
-**Enlace:** <https://youtu.be/sGZ_jgpv9NI>
+**Enlace:** *(pendiente de grabación, sábado 5 de diciembre de 2026)*
 
-Duración: 5 a 7 minutos. Cada integrante explica la parte de la que es responsable y se muestra el
-esqueleto en ejecución: la llamada entre los dos servicios y la respuesta `503` cuando el proveedor
-no está disponible.
+Duración: 5 a 7 minutos. Cada integrante explica su parte con rostro y voz, y se muestra la prueba de
+concepto desde `docker compose up`.
 
+## Seguridad
 
-## Tablero de trabajo
+- Ningún secreto real está en el repositorio: `.env` está en `.gitignore`, `.env.example` solo tiene
+  marcadores y las claves JWT se generan en un volumen.
+- El gateway valida el JWT y cada servicio vuelve a validarlo; la clave privada solo se monta en
+  `svc-identidad`.
+- Las contraseñas se guardan con bcrypt y los refresh tokens con SHA-256.
 
-GitHub Projects del repositorio, con los issues de E1 y E2 asignados por integrante.
-Cada issue tiene criterio de aceptación y se cierra al integrar su pull request.
+## Origen del proyecto
 
-## Origen del proyecto y atribución
-
-Este repositorio es nuevo y su historial corresponde solo a este PFC. Reutiliza de forma selectiva
-—y atribuida— piezas del proyecto **SGIRI / SGIM** de Aplicaciones Web. El detalle de qué se tomó,
-de qué commit y de qué autores está en [`docs/ATRIBUCION.md`](docs/ATRIBUCION.md).
-
-## Documentos de trabajo
-
-- [`docs/PLAN-TRABAJO.md`](docs/PLAN-TRABAJO.md) — cronograma vigente y reparto por integrante.
-- [`docs/TABLERO.md`](docs/TABLERO.md) — issues de E1 y E2 para GitHub Projects.
-- [`docs/levantamiento/`](docs/levantamiento/) — guion de entrevista, acta y encuesta.
-- [`docs/FORM-AC-01-insumos.md`](docs/FORM-AC-01-insumos.md) — qué se extrae del análisis del
-  incidente de Fastly para los riesgos y las mitigaciones de E1.
-- [`BITACORA.md`](BITACORA.md) — sesiones, decisiones y problemas resueltos.
+Repositorio nuevo, con historial propio de este PFC. Reutiliza de forma selectiva y atribuida piezas
+del proyecto SGIRI / SGIM de Aplicaciones Web; el detalle está en
+[`docs/ATRIBUCION.md`](docs/ATRIBUCION.md).
