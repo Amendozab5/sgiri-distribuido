@@ -3,13 +3,7 @@
 
 \subsection{Diagrama de componentes C4, nivel 3}
 
-La figura~\ref{fig:c4n3} reproduce el C4 nivel 3 del servicio de incidencias, dibujado por Angel a
-partir de su bosquejo a mano del 3/12 y exportado desde
-\texttt{docs/diagramas/C4-nivel-3-SGIRI.drawio}. El bosquejo original está en
-\texttt{evidencias/bosquejo-c4-nivel3.jpeg}. El diagrama conserva los nombres del bosquejo
-(\texttt{servicio-incidencias}, \texttt{servicio-t\'ecnicos}); en el código y el compose son
-\texttt{svc-incidencias} y \texttt{svc-directorio}. El controlador del bosquejo dice
-\texttt{/api/v1/incidencias}; el contrato y el código usan \texttt{/api/v1/tickets}.
+La figura~\ref{fig:c4n3} reproduce el C4 nivel 3 del servicio de incidencias, dibujado por Angel a partir de su bosquejo a mano del 3/12 y exportado desde \texttt{docs/diagramas/C4-nivel-3-SGIRI.drawio}. El bosquejo original está en \texttt{evidencias/bosquejo-c4-nivel3.jpeg}. El diagrama conserva los nombres del bosquejo (\texttt{servicio-incidencias}, \texttt{servicio-t\'ecnicos}); en el código y el compose son \texttt{svc-incidencias} y \texttt{svc-directorio}. El controlador del bosquejo dice \texttt{/api/v1/incidencias}; el contrato y el código usan \texttt{/api/v1/tickets}.
 
 \begin{figure}[H]
 \centering
@@ -20,6 +14,14 @@ El borde discontinuo conserva la distinción del bosquejo; en la E2 ya están im
 \texttt{svc-notificaciones}.}
 \label{fig:c4n3}
 \end{figure}
+
+\subsection{Cómo funciona el servicio de incidencias}
+
+Cuando llega una petición para crear una incidencia, primero entra por el API Gateway, que la reenvía por HTTPS con el JWT del usuario. Ya dentro de \texttt{servicio-incidencias}, la Validación JWT revisa el token, y si no es válido la petición se corta ahí. Si pasa, llega al Controlador REST en \texttt{/api/v1/tickets} y este se la entrega al Servicio de incidencias, que tiene la lógica de alta. El servicio manda la incidencia al Repositorio, que la guarda en la BD de incidencias en PostgreSQL, y le pide un técnico al Asignador. Por último, le avisa al Publicador que la incidencia ya se creó.
+
+El Asignador escoge el técnico que va a atender la incidencia según su especialidad (RF-02). Los datos de los técnicos están en otro servicio, así que no los guarda: los pide a \texttt{servicio-tecnicos} por medio del Cliente de técnicos. Lo hacemos así porque la disponibilidad de un técnico cambia todo el tiempo y una copia guardada quedaría desactualizada. Si \texttt{servicio-tecnicos} no contesta, el cliente espera máximo 2 segundos, que es el timeout del ADR-002, y luego responde 503. Eso ya estaba en el esqueleto de E1, en \texttt{consultar\_tecnico()}, y en E2 se agregó un circuit breaker en el mismo servicio (\texttt{resiliencia.py}). Con eso un servicio lento no deja colgado al otro.
+
+Cuando la incidencia ya está creada, el Publicador publica el evento \texttt{ticket.creado} en RabbitMQ por AMQP. RabbitMQ se lo entrega a \texttt{servicio-notificaciones}, que avisa al cliente y al técnico asignado. Esta comunicación es asíncrona: \texttt{servicio-incidencias} responde sin esperar a que salga la notificación. Si notificaciones está caído, la incidencia queda registrada igual y el evento se queda esperando en la cola. En el bosquejo esta parte iba con borde punteado porque era de E2; en esta entrega ya está implementada.
 
 \subsection{Por qué el sistema se divide en estos servicios y no en otros}
 
