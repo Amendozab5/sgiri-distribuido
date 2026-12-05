@@ -1611,6 +1611,20 @@ components:
             instance: /api/v1/tickets/7f1c2a9e-0b7a-4d5e-9c1a-2b3c4d5e6f70/assign
             code: UPSTREAM_TIMEOUT
             correlationId: 5f2c1a9e-0b7a-4d5e-9c1a-2b3c4d5e6f70
+    InternalError:
+      description: Error interno no previsto en el servicio
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: https://errors.sgiri.example/internal
+            title: Error interno
+            status: 500
+            detail: Ocurrió un error inesperado al procesar la incidencia.
+            instance: /api/v1/tickets
+            code: INTERNAL_ERROR
+            correlationId: 5f2c1a9e-0b7a-4d5e-9c1a-2b3c4d5e6f70
 
   schemas:
     Problem:
