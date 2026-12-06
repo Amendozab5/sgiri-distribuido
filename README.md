@@ -53,6 +53,7 @@ El diagrama de componentes C4 de nivel 3 está en
 ## Estructura del repositorio
 
 ```
+/Cesar - API REST con OpenAPI 3/   entregables de la tarea individual Tarea-GA-TL-04-SUM (GA-TL-04 —SUM—)
 /api/openapi.yaml           contrato OpenAPI 3.0.3
 /gateway/                   código y Dockerfile del API Gateway
 /src/<servicio>/            código y Dockerfile de cada microservicio
@@ -139,6 +140,32 @@ npx --yes "@redocly/cli@2.86.0" lint --config .redocly.yaml api/openapi.yaml
 
 También se puede abrir `api/openapi.yaml` en <https://editor.swagger.io>. El contrato incluye
 `securitySchemes`, ejemplos de solicitud y respuesta, paginación y el formato único de errores.
+
+## Carpeta `Cesar - API REST con OpenAPI 3/` (Tarea-GA-TL-04-SUM)
+
+Esta carpeta contiene la entrega individual correspondiente al taller **GA-TL-04 —SUM—** del
+repositorio [`CesarMacias007/Tarea-GA-TL-04-SUM`](https://github.com/CesarMacias007/Tarea-GA-TL-04-SUM)
+para el microservicio principal `svc-incidencias` (`/api/v1/tickets`).
+
+- **Validación del contrato OpenAPI 3.0:** abrir [Swagger Editor](https://editor.swagger.io/) e
+  importar `Cesar - API REST con OpenAPI 3/docs/api/openapi.yaml` (evidencia con fecha y hora en
+  `Cesar - API REST con OpenAPI 3/docs/api/evidencias/validacion-swagger-editor.jpg`).
+- **Ejecución de pruebas en Postman:** importar la colección
+  `Cesar - API REST con OpenAPI 3/docs/api/sgiri-tickets.postman_collection.json` y el entorno
+  `Cesar - API REST con OpenAPI 3/docs/api/sgiri-local.postman_environment.json` (variables
+  `base_url` = `http://localhost:8080` y `token` JWT); con el sistema levantado (`docker compose up`),
+  ejecutar las peticiones contra `{{base_url}}`.
+- **Compilación de documentos LaTeX:**
+
+```bash
+cd "Cesar - API REST con OpenAPI 3/docs"
+pdflatex -interaction=nonstopmode GA-TL-04-diseno-api.tex
+pdflatex -interaction=nonstopmode GA-TL-04-diseno-api.tex
+
+cd sga
+pdflatex -interaction=nonstopmode sga-entrega.tex
+pdflatex -interaction=nonstopmode sga-entrega.tex
+```
 
 ## Verificar las referencias
 
