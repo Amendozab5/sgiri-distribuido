@@ -74,7 +74,8 @@ Los identificadores son los mismos del diagrama de contenedores:
 \texttt{SVC-INC} (incidencias), \texttt{SVC-TEC} (técnicos), \texttt{SVC-NOT} (notificaciones),
 \texttt{GW-01} (API Gateway) y \texttt{ALM-ADJ} (almacenamiento de adjuntos).
 
-\begin{longtable}{@{}p{2.5cm} p{1.9cm} p{1.9cm} p{3.9cm} p{3.9cm}@{}}
+{\small\sloppy
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{3.8cm}@{}}
 \caption{Interacciones entre contenedores}
 \label{tab:comunicacion}\\
 \toprule
@@ -103,6 +104,7 @@ Cliente $\rightarrow$ \texttt{GW-01} $\rightarrow$ servicios
 & Sincrónica & REST/JSON & Punto único de entrada, autenticación y límites de tasa & Gateway con
 verificación de salud \\
 \end{longtable}
+}
 
 \section{Análisis CAP y PACELC}
 \label{sec:cap}
@@ -112,7 +114,8 @@ agrega qué se sacrifica cuando no la hay~\cite{abadi2012}, mientras que el dise
 convergentes permite tolerar consistencia eventual en lecturas secundarias~\cite{helland2021}. La
 tabla se lee por dato crítico, no por servicio.
 
-\begin{longtable}{@{}p{3.3cm} p{4.3cm} p{3.9cm} p{3.5cm}@{}}
+{\small\sloppy
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{4.1cm} >{\raggedright\arraybackslash}p{3.8cm} >{\raggedright\arraybackslash}p{3.4cm}@{}}
 \caption{Decisión CAP/PACELC por dato crítico}
 \label{tab:cap}\\
 \toprule
@@ -146,6 +149,7 @@ Auditoría de cambios & \textbf{AP}: se registra localmente y se replica despué
 \textbf{EL} &
 Ninguna operación se pierde del registro aunque el nodo de auditoría esté caído (RNF-01) \\
 \end{longtable}
+}
 
 \section{Registros de decisiones de arquitectura}
 
@@ -177,7 +181,8 @@ Los tres primeros riesgos provienen del análisis de FORM-AC-01 (incidente de Fa
 de 2021, \cite{fastly2021}) aplicado a SGIRI; los dos restantes son propios de este proyecto, y su
 verificación controlada mediante inyección de fallos sigue el enfoque descrito en~\cite{basiri2016}.
 
-\begin{longtable}{@{}p{0.8cm} p{4.6cm} p{1.0cm} p{1.1cm} p{5.9cm}@{}}
+{\small\sloppy
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.8cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{1.0cm} >{\raggedright\arraybackslash}p{1.35cm} >{\raggedright\arraybackslash}p{5.75cm}@{}}
 \caption{Riesgos técnicos, probabilidad, impacto y mitigación}
 \label{tab:riesgos}\\
 \toprule
@@ -210,3 +215,4 @@ R-05 & Pérdida o intermitencia de conectividad móvil del técnico en el domici
 impida reportar el avance en tiempo real & Alta & Medio & Persistencia local en cliente web móvil
 (IndexedDB) con cola de operaciones y sincronización diferida automática al restablecer conexión \\
 \end{longtable}
+}

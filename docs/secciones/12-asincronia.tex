@@ -7,7 +7,8 @@ El diseño usa mensajería porque hay efectos que no deben bloquear la respuesta
 distingue el \emph{hecho} (evento de dominio, se publica para varios consumidores) del \emph{comando}
 (tarea con un destinatario, se reintenta y termina en cola de muertos).
 
-\begin{longtable}{@{}p{2.9cm} p{2.0cm} p{3.3cm} p{1.7cm} p{4.2cm}@{}}
+{\footnotesize\sloppy
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.7cm} >{\raggedright\arraybackslash}p{2.65cm} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{1.5cm} >{\raggedright\arraybackslash}p{3.3cm}@{}}
 \caption{Eventos del sistema, quién los produce y quién los consume}
 \label{tab:eventos}\\
 \toprule
@@ -41,6 +42,7 @@ Evento & Productor & Consumidores & Broker & Datos \\
 \texttt{stock.insuficiente} & \texttt{svc-inventario} & \texttt{svc-incidencias},
 \texttt{svc-notificaciones} & RabbitMQ & \texttt{itemId}, \texttt{ticketId}, \texttt{faltante} \\
 \end{longtable}
+}
 
 \subsection{Esquema de cada evento}
 
@@ -110,5 +112,6 @@ hecho lo que todavía no se ejecuta.
 
 Para evitar duplicados, cada consumidor guarda el \texttt{eventId} procesado y descarta un segundo
 intento con el mismo identificador. La publicación se hace después del \texttt{commit}; el
-\emph{outbox} transaccional, que elimina la ventana entre la escritura y el evento, queda para la E3 y
+\emph{outbox} transaccional, que elimina la ventana entre la escritura y el evento frente a los
+retos de consistencia en microservicios orientados a eventos~\cite{bacao2026}, queda para la E3 y
 está registrado como riesgo R-08 en la tabla~\ref{tab:riesgos-e2}.

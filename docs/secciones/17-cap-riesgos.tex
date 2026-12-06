@@ -7,7 +7,8 @@ La E1 analizaba cinco contenedores y una base. Con nueve bases, la pregunta ya n
 sistema» sino «qué prioriza cada servicio cuando la red se parte». La tabla se lee por dato crítico y
 conserva la notación: CP o AP en partición; EC o EL cuando no la hay.
 
-\begin{longtable}{@{}p{3.0cm} p{4.6cm} p{4.6cm}@{}}
+{\small\sloppy
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.3cm}@{}}
 \caption{Decisión CAP/PACELC por dato y servicio}
 \label{tab:cap-e2}\\
 \toprule
@@ -20,34 +21,35 @@ Dato y servicio & En partición (CAP) & Sin partición (PACELC) \\
 \endhead
 \bottomrule
 \endfoot
-Estado del ticket (\texttt{svc-incidencias}) & \textbf{CP}: se rechaza la escritura antes que aceptar
+Estado del ticket (\path{svc-incidencias}) & \textbf{CP}: se rechaza la escritura antes que aceptar
 un estado dudoso & \textbf{EC}: se confirma antes de responder; el técnico nunca ve un estado falso \\
 \addlinespace
-Asignación al técnico (\texttt{svc-incidencias}) & \textbf{CP}: no se asigna sin confirmar que el
+Asignación al técnico (\path{svc-incidencias}) & \textbf{CP}: no se asigna sin confirmar que el
 técnico existe y está activo & \textbf{EC}: consistencia antes que latencia; si el directorio no
 responde, el ticket queda abierto \\
 \addlinespace
-Sesión y credenciales (\texttt{svc-identidad}) & \textbf{CP}: no se acepta un token que no se pueda
+Sesión y credenciales (\path{svc-identidad}) & \textbf{CP}: no se acepta un token que no se pueda
 verificar & \textbf{EC}: la verificación de firma es local y rápida; la revocación es consistente \\
 \addlinespace
-Stock (\texttt{svc-inventario}) & \textbf{CP}: no se descuenta dos veces el mismo repuesto &
+Stock (\path{svc-inventario}) & \textbf{CP}: no se descuenta dos veces el mismo repuesto &
 \textbf{EC}: el movimiento se confirma antes de responder \\
 \addlinespace
-Notificaciones (\texttt{svc-notificaciones}) & \textbf{AP}: se acepta el evento y se entrega cuando
+Notificaciones (\path{svc-notificaciones}) & \textbf{AP}: se acepta el evento y se entrega cuando
 vuelva la red & \textbf{EL}: latencia antes que consistencia; el aviso puede llegar tarde \\
 \addlinespace
-Analítica (\texttt{svc-analitica}) & \textbf{AP}: se responde con la última proyección conocida &
+Analítica (\path{svc-analitica}) & \textbf{AP}: se responde con la última proyección conocida &
 \textbf{EL}: el reporte puede estar unos segundos atrasado \\
 \addlinespace
-Auditoría (\texttt{svc-auditoria}) & \textbf{AP}: se registra localmente y se replica después &
+Auditoría (\path{svc-auditoria}) & \textbf{AP}: se registra localmente y se replica después &
 \textbf{EL}: ningún cambio se pierde del registro \\
 \addlinespace
-Documentos (\texttt{svc-documentos}) & \textbf{CP} para los metadatos; \textbf{AP} para los bytes &
+Documentos (\path{svc-documentos}) & \textbf{CP} para los metadatos; \textbf{AP} para los bytes &
 \textbf{EC} para el metadato; \textbf{EL} para la subida del archivo \\
 \addlinespace
-Directorio (\texttt{svc-directorio}) & \textbf{AP}: se responde con la última copia conocida &
+Directorio (\path{svc-directorio}) & \textbf{AP}: se responde con la última copia conocida &
 \textbf{EL}: la disponibilidad del técnico puede estar desactualizada por segundos \\
 \end{longtable}
+}
 
 \subsection{Qué cambia respecto de la E1}
 
@@ -63,7 +65,8 @@ visita, antes que aceptar un stock negativo.
 
 \subsection{Riesgos nuevos y su mitigación}
 
-\begin{longtable}{@{}p{0.9cm} p{4.3cm} p{1.1cm} p{1.2cm} p{5.9cm}@{}}
+{\small\sloppy
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.9cm} >{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{1.1cm} >{\raggedright\arraybackslash}p{1.3cm} >{\raggedright\arraybackslash}p{5.8cm}@{}}
 \caption{Riesgos incorporados en la E2}
 \label{tab:riesgos-e2}\\
 \toprule
@@ -77,7 +80,7 @@ ID & Riesgo & Prob. & Impacto & Mitigación verificable \\
 \bottomrule
 \endfoot
 R-06 & Nueve bases que respaldar: una restauración incompleta deja un servicio sin datos & Media & Alto
-& Respaldo diario por volumen, restauración probada en un entorno limpio y inventario de bases en el
+& Respaldo diario por volumen, restauración probada en un entorno limpio e inventario de bases en el
 README \\
 \addlinespace
 R-07 & El gateway es un punto único: si se cae, no entra ninguna petición & Media & Muy alto & Dos
@@ -101,9 +104,12 @@ ambos \\
 R-12 & Un consumidor procesa dos veces el mismo evento & Media & Medio & Deduplicación por
 \texttt{eventId} y operaciones idempotentes en la base del consumidor \\
 \end{longtable}
+}
 
 Los riesgos R-01 a R-05 de la E1 siguen vigentes. R-01 (transición inválida) se mitiga con la máquina
 de estados y la prueba que devuelve \texttt{409}; R-02 (despliegue con una sola instancia) se reduce
 con réplicas por servicio; R-03 (alta dependiente de adjuntos) se elimina al separar documentos del
 alta; R-04 (desincronización) se acota con eventos idempotentes; R-05 (conectividad móvil) se mantiene
-como restricción de la aplicación de campo.
+como restricción de la aplicación de campo. Asimismo, el control de cambios sobre contratos y
+despliegues (R-02 y R-11) responde al patrón documentado en sistemas en línea, donde identificar el
+cambio que origina una incidencia agiliza la contención y reversión~\cite{li2023identifying}.

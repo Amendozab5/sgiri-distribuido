@@ -71,7 +71,7 @@ con los números definitivos.
 \caption{Aportes por integrante}
 \label{tab:aportes}
 \small
-\begin{tabularx}{\linewidth}{@{}lYl@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{4.1cm} Y@{}}
 \toprule
 Integrante & Aporte principal & Enlaces \\
 \midrule
@@ -88,15 +88,15 @@ César (\texttt{@CesarMacias007}) & Requisitos, riesgos, pruebas, coherencia & 2
 \centering
 \caption{Uso de herramientas de inteligencia artificial}
 \small
-\begin{tabularx}{\linewidth}{@{}lYYY@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm} YYY@{}}
 \toprule
 Herramienta y versión & Para qué se usó & Qué se verificó & Cómo se verificó \\
 \midrule
-Claude (Anthropic), Angel & Generar los diagramas C4 de nivel 1 y 2 en draw.io a partir de los servicios definidos por el equipo; revisar la redacción del párrafo del caso X del ADR-001, escrito por Angel; preparar el PDF de una página del SGA; armar los objetivos a partir de las respuestas de Angel; marcar como sin validar las citas al acta, que no existe; ordenar el párrafo de mediciones del ADR-002 a partir del texto de Angel & Que los servicios y flechas del C4 coincidan con el ADR-001 y la tabla de comunicación; que las cifras del ADR-002 sean las de los CSV de PE-U1; que los hechos del caso X tengan fuente & Comparación manual con el ADR-001 y la tabla~\ref{tab:comunicacion}; recálculo de las medianas desde \texttt{data/angel/2026-11-22/} del repositorio PE-U1-MPZ; revisión de las fuentes enlazadas \\
+Claude (Anthropic), Angel & Generar los diagramas C4 de nivel 1 y 2 en draw.io a partir de los servicios definidos por el equipo; revisar la redacción del párrafo del caso X del ADR-001, escrito por Angel; preparar el PDF de una página del SGA; armar los objetivos a partir de las respuestas de Angel; marcar como sin validar las citas al acta, que no existe; ordenar el párrafo de mediciones del ADR-002 a partir del texto de Angel & Que los servicios y flechas del C4 coincidan con el ADR-001 y la tabla de comunicación; que las cifras del ADR-002 sean las de los CSV de PE-U1; que los hechos del caso X tengan fuente & Comparación manual con el ADR-001 y la tabla~\ref{tab:comunicacion}; recálculo de las medianas desde \path{data/angel/2026-11-22/} del repositorio PE-U1-MPZ; revisión de las fuentes enlazadas \\
 \addlinespace
-Antigravity / Gemini, César & Asistencia en la estructuración de criterios de aceptación de RF-01 a RF-11, redacción de métricas para RNF según ISO/IEC 25010, formulación de mitigaciones de riesgos técnicos R-04 y R-05, y redacción de la comparación con trabajos relacionados indexados & Que los criterios de aceptación estuvieran en formato Dado/Cuando/Entonces y coherentes con el guion de entrevista; que los RNF fueran medibles y cuantificados; que las mitigaciones abordaran la naturaleza distribuida; que los DOIs fueran reales y de revistas/congresos IEEE/ACM posteriores a 2021 & Revisión y cotejo manual contra \texttt{docs/levantamiento/guion-entrevista.md} y \texttt{docs/FORM-AC-01-insumos.md}; comprobación de metadatos de los tres DOIs en Crossref y doi.org; validación de compilación sintáctica en el documento \\
+Antigravity / Gemini, César & Asistencia en la estructuración de criterios de aceptación de RF-01 a RF-11, redacción de métricas para RNF según ISO/IEC 25010, formulación de mitigaciones de riesgos técnicos R-04 y R-05, y redacción de la comparación con trabajos relacionados indexados & Que los criterios de aceptación estuvieran en formato Dado/Cuando/Entonces y coherentes con el guion de entrevista; que los RNF fueran medibles y cuantificados; que las mitigaciones abordaran la naturaleza distribuida; que los DOIs fueran reales y de revistas/congresos IEEE/ACM posteriores a 2021 & Revisión y cotejo manual contra \path{docs/levantamiento/guion-entrevista.md} y \path{docs/FORM-AC-01-insumos.md}; comprobación de metadatos de los tres DOIs en Crossref y doi.org; validación de compilación sintáctica en el documento \\
 \addlinespace
-Asistente de IA en el editor & Generar el esqueleto de los dos servicios en Python, las instrucciones de ejecución del README, la organización de las capturas y un primer borrador del resumen ejecutivo, del contexto y del alcance & Que los servicios arrancaran, respondieran \texttt{200} con el técnico resuelto y \texttt{503} con el proveedor caído, y que el código no tuviera dependencias externas & Lectura línea por línea del código, ejecución de los tres casos en la terminal y comprobación de las respuestas y de los logs con \texttt{X-Correlation-Id} \\
+Asistente de IA en el editor & Generar el esqueleto de los dos servicios en Python, las instrucciones de ejecución del README, la organización de las capturas y un primer borrador del resumen ejecutivo, del contexto y del alcance & Que los servicios arrancaran, respondieran \texttt{200} con el técnico resuelto y \texttt{503} con el proveedor caído, y que el código no tuviera dependencias externas & Lectura línea por línea del código, ejecución de los tres casos en la terminal y comprobación de las respuestas y de los logs con \path{X-Correlation-Id} \\
 \bottomrule
 \end{tabularx}
 \end{table}

@@ -60,8 +60,8 @@ Seguridad & \texttt{bearerAuth} global; solo \texttt{/auth/login}, \texttt{/auth
 
 \subsubsection*{1. Alta de una incidencia}
 
-\texttt{POST /api/v1/tickets}, con \texttt{Idempotency-Key}. Requiere rol \texttt{AGENTE},
-\texttt{SUPERVISOR} o \texttt{ADMINISTRADOR}.
+{\sloppy\texttt{POST} \path{/api/v1/tickets}, con \texttt{Idempotency-\allowbreak Key}. Requiere rol
+\texttt{AGENTE}, \texttt{SUPERVISOR} o \texttt{ADMINISTRADOR}.\par}
 
 \begin{verbatim}
 POST /api/v1/tickets
@@ -82,6 +82,7 @@ Respuesta \texttt{201} con \texttt{Location} y el ticket creado; \texttt{400} si
 el esquema; \texttt{401} sin token; \texttt{409} si la clave de idempotencia ya se usó con otro
 cuerpo; \texttt{422} si el cliente no existe o está inactivo.
 
+{\footnotesize
 \begin{verbatim}
 201 Created
 Location: http://localhost:8080/api/v1/tickets/7f1c2a9e-0b7a-4d5e-9c1a-2b3c4d5e6f70
@@ -95,6 +96,7 @@ Location: http://localhost:8080/api/v1/tickets/7f1c2a9e-0b7a-4d5e-9c1a-2b3c4d5e6
   "version": 1
 }
 \end{verbatim}
+}
 
 \subsubsection*{2. Consulta de una incidencia}
 

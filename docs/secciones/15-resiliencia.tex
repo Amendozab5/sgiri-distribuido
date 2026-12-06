@@ -7,7 +7,8 @@ Cada llamada sincrónica crítica tiene una política explícita. No se deja el 
 por defecto de la librería ni se reintenta a ciegas: se reintenta solo lo idempotente, con espera
 exponencial, y se corta el circuito cuando el proveedor falla de forma repetida.
 
-\begin{longtable}{@{}p{3.6cm} p{1.5cm} p{1.8cm} p{2.4cm} p{3.0cm} p{2.7cm}@{}}
+{\footnotesize\sloppy
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.05cm} >{\raggedright\arraybackslash}p{1.45cm} >{\raggedright\arraybackslash}p{2.25cm} >{\raggedright\arraybackslash}p{1.95cm} >{\raggedright\arraybackslash}p{2.75cm} >{\raggedright\arraybackslash}p{2.40cm}@{}}
 \caption{Política de resiliencia por llamada}
 \label{tab:resiliencia}\\
 \toprule
@@ -20,20 +21,21 @@ Llamada & Límite & Reintentos & Disyuntor & Degradación & Qué ve el usuario \
 \endhead
 \bottomrule
 \endfoot
-Cliente $\rightarrow$ gateway & 10 s (POC; 2 s de objetivo) & 2 en \texttt{GET} o con \texttt{Idempotency-Key} & 5 fallos / 15 s & \texttt{503} o \texttt{504} con \texttt{Problem} y \texttt{Retry-After} & «El servicio no está disponible; reintente en 15 s» \\
+Cliente $\rightarrow$ gateway & 10 s (POC; 2 s de objetivo) & 2 en \texttt{GET} o con \texttt{Idempotency-\allowbreak Key} & 5 fallos / 15 s & \texttt{503} o \texttt{504} con \texttt{Problem} y \texttt{Retry-After} & «El servicio no está disponible; reintente en 15 s» \\
 \addlinespace
 Gateway $\rightarrow$ servicio & 10 s (POC; 2 s de objetivo) & Igual que la anterior & Por servicio & \texttt{503} sin reproducir el \texttt{500} & «No se pudo completar la operación» \\
 \addlinespace
-\texttt{svc-incidencias} $\rightarrow$ \texttt{svc-directorio} & 2 s & 2 & 5 fallos / 15 s & \texttt{503} \texttt{DEPENDENCY\_UNAVAILABLE} & «No se pudo asignar; el ticket sigue abierto» \\
+\path{svc-incidencias} $\rightarrow$ \path{svc-directorio} & 2 s & 2 & 5 fallos / 15 s & \texttt{503} \path{DEPENDENCY_UNAVAILABLE} & «No se pudo asignar; el ticket sigue abierto» \\
 \addlinespace
 Servicio $\rightarrow$ PostgreSQL & 30 s (Hikari por defecto) & 0 & --- & \texttt{503} & «Servicio no disponible» \\
 \addlinespace
-\texttt{svc-notificaciones} $\rightarrow$ RabbitMQ & 3 s & Reconexión cada 3 s & --- & El mensaje espera en la cola & Nada: la notificación llega después \\
+\path{svc-notificaciones} $\rightarrow$ RabbitMQ & 3 s & Reconexión cada 3 s & --- & El mensaje espera en la cola & Nada: la notificación llega después \\
 \end{longtable}
+}
 
 La primera versión de esta política se implementó en el esqueleto Python de la E1
-(\texttt{src/servicio\_incidencias/resiliencia.py}) con umbral de 3 fallos, reintentos de 0{,}2 y
-0{,}4~s y una suite en \texttt{test\_resiliencia.py}. La E2 traslada la misma idea a la librería Java
+(\path{src/servicio_incidencias/resiliencia.py}) con umbral de 3 fallos, reintentos de 0{,}2 y
+0{,}4~s y una suite en \path{test_resiliencia.py}. La E2 traslada la misma idea a la librería Java
 \texttt{comun} (umbral 5) y la extiende al gateway. El código Python se conserva como evidencia de la
 E1; la implementación vigente es la de \texttt{comun}.
 
@@ -45,10 +47,13 @@ El disyuntor tiene tres estados. \textbf{Cerrado}: las llamadas pasan y se cuent
 una llamada de prueba; si tiene éxito vuelve a cerrado, y si falla vuelve a abrir. Así un servicio
 lento no recibe una avalancha de reintentos que lo termina de tumbar.
 
-El gateway mantiene un disyuntor por servicio y \texttt{svc-incidencias} mantiene el suyo para el
-directorio. La política está en \texttt{ProxyController.java} y en \texttt{ResilientClient.java}; los
-valores se cambian por variables de entorno (\texttt{CIRCUIT\_FAILURES},
-\texttt{CIRCUIT\_RECOVERY\_SECONDS}, \texttt{UPSTREAM\_TIMEOUT\_SECONDS}).
+El gateway mantiene un disyuntor por servicio y \path{svc-incidencias} mantiene el suyo para el
+directorio. La política está en \path{ProxyController.java} y en \path{ResilientClient.java}; los
+valores se cambian por variables de entorno (\path{CIRCUIT_FAILURES},
+\path{CIRCUIT_RECOVERY_SECONDS}, \path{UPSTREAM_TIMEOUT_SECONDS}). Para diagnosticar degradaciones
+en cadenas de llamadas entre contenedores sin depender de supuestos locales, cada salto propaga
+\path{X-Correlation-Id} y registros estructurados, en línea con los enfoques de observabilidad y
+diagnóstico de rendimiento en microservicios~\cite{usman2022,harsh2023murphy}.
 
 \subsection{Reintentos: solo lo que se puede repetir}
 
@@ -64,21 +69,21 @@ incidencias. La espera entre intentos es de 150 ms y 300 ms, para no amplificar 
 \caption{Mensajes de degradación por operación}
 \label{tab:mensajes}
 \small
-\begin{tabularx}{\linewidth}{@{}p{3.2cm} p{3.0cm} Y@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{3.45cm} Y@{}}
 \toprule
 Operación & Servicio caído & Mensaje y estado \\
 \midrule
-Consultar ticket & \texttt{svc-incidencias} & \texttt{503} «No se pudo consultar la incidencia; reintente en 15 s» \\
+Consultar ticket & \path{svc-incidencias} & \texttt{503} «No se pudo consultar la incidencia; reintente en 15 s» \\
 \addlinespace
-Asignar ticket & \texttt{svc-directorio} & \texttt{503} «No se pudo asignar; el ticket sigue abierto y sin técnico» \\
+Asignar ticket & \path{svc-directorio} & \texttt{503} «No se pudo asignar; el ticket sigue abierto y sin técnico» \\
 \addlinespace
-Iniciar sesión & \texttt{svc-identidad} & \texttt{503} «El servicio de acceso no está disponible» \\
+Iniciar sesión & \path{svc-identidad} & \texttt{503} «El servicio de acceso no está disponible» \\
 \addlinespace
-Notificar & \texttt{svc-notificaciones} o RabbitMQ & La operación responde \texttt{200/201}; la notificación llega cuando el consumidor vuelve \\
+Notificar & \path{svc-notificaciones} o RabbitMQ & La operación responde \texttt{200/201}; la notificación llega cuando el consumidor vuelve \\
 \addlinespace
-Ver reporte & \texttt{svc-analitica} & \texttt{503} «Los indicadores no están disponibles; el núcleo sigue operando» \\
+Ver reporte & \path{svc-analitica} & \texttt{503} «Los indicadores no están disponibles; el núcleo sigue operando» \\
 \addlinespace
-Subir evidencia & \texttt{svc-documentos} & \texttt{503} «No se pudo guardar la evidencia; el ticket no se pierde» \\
+Subir evidencia & \path{svc-documentos} & \texttt{503} «No se pudo guardar la evidencia; el ticket no se pierde» \\
 \bottomrule
 \end{tabularx}
 \end{table}

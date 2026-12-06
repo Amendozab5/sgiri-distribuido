@@ -18,7 +18,8 @@ RUN --mount=type=cache,target=/root/.m2 \
 FROM eclipse-temurin:21-jre-alpine
 RUN addgroup -S app && adduser -S app -G app
 WORKDIR /app
-COPY --from=builder /build/src/svc-incidencias/target/svc-incidencias-1.0.0.jar app.jar
+COPY --from=builder \
+  /build/src/svc-incidencias/target/svc-incidencias-1.0.0.jar app.jar
 USER app
 EXPOSE 8080
 HEALTHCHECK CMD wget -q --spider http://127.0.0.1:8080/actuator/health

@@ -8,7 +8,8 @@ el único conectado también a \texttt{borde}.
 
 \subsection{Tabla de rutas}
 
-\begin{longtable}{@{}p{4.6cm} p{3.2cm} p{2.2cm} p{5.0cm}@{}}
+{\small\sloppy
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.5cm} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}p{4.4cm}@{}}
 \caption{Rutas externas del gateway}
 \label{tab:rutas}\\
 \toprule
@@ -21,27 +22,28 @@ Ruta externa & Servicio de destino & Métodos & Observación \\
 \endhead
 \bottomrule
 \endfoot
-\texttt{/api/v1/auth/*} & \texttt{svc-identidad} & POST, GET & Login, refresh, logout, perfil y recuperación; login y refresh son públicos \\
+\path{/api/v1/auth/*} & \path{svc-identidad} & POST, GET & Login, refresh, logout, perfil y recuperación; login y refresh son públicos \\
 \addlinespace
-\texttt{/api/v1/tickets/*} & \texttt{svc-incidencias} & GET, POST, PATCH & Alta, consulta, asignación, estado, comentarios y calificación \\
+\path{/api/v1/tickets/*} & \path{svc-incidencias} & GET, POST, PATCH & Alta, consulta, asignación, estado, comentarios y calificación \\
 \addlinespace
-\texttt{/api/v1/public/tickets/\{numero\}} & \texttt{svc-incidencias} & GET & Consulta pública sin token, con cuota por IP \\
+\texttt{/api/v1/public/\allowbreak tickets/\{numero\}} & \path{svc-incidencias} & GET & Consulta pública sin token, con cuota por IP \\
 \addlinespace
-\texttt{/api/v1/technicians/*}, \texttt{/clients/*}, \texttt{/branches}, \texttt{/catalogs/*} &
-\texttt{svc-directorio} & GET, POST, PATCH & Datos maestros y disponibilidad de técnicos \\
+\path{/api/v1/technicians/*}, \path{/clients/*}, \path{/branches}, \path{/catalogs/*} &
+\path{svc-directorio} & GET, POST, PATCH & Datos maestros y disponibilidad de técnicos \\
 \addlinespace
-\texttt{/api/v1/visits/*} & \texttt{svc-campo} & GET, POST, PATCH & Agenda, informe y firmas \\
+\path{/api/v1/visits/*} & \path{svc-campo} & GET, POST, PATCH & Agenda, informe y firmas \\
 \addlinespace
-\texttt{/api/v1/inventory/*} & \texttt{svc-inventario} & GET, POST & Ítems, movimientos y consumo por ticket \\
+\path{/api/v1/inventory/*} & \path{svc-inventario} & GET, POST & Ítems, movimientos y consumo por ticket \\
 \addlinespace
-\texttt{/api/v1/documents/*} & \texttt{svc-documentos} & GET, POST, DELETE & Carga, metadatos, descarga y borrado lógico \\
+\path{/api/v1/documents/*} & \path{svc-documentos} & GET, POST, DELETE & Carga, metadatos, descarga y borrado lógico \\
 \addlinespace
-\texttt{/api/v1/notifications/*} & \texttt{svc-notificaciones} & GET, PATCH, POST, PUT & Bandeja y preferencias del usuario autenticado \\
+\path{/api/v1/notifications/*} & \path{svc-notificaciones} & GET, PATCH, POST, PUT & Bandeja y preferencias del usuario autenticado \\
 \addlinespace
-\texttt{/api/v1/analytics/*}, \texttt{/reports/*} & \texttt{svc-analitica} & GET & Indicadores, SLA, mapa y exportación \\
+\path{/api/v1/analytics/*}, \path{/reports/*} & \path{svc-analitica} & GET & Indicadores, SLA, mapa y exportación \\
 \addlinespace
-\texttt{/api/v1/audit/*} & \texttt{svc-auditoria} & GET & Eventos y línea de tiempo \\
+\path{/api/v1/audit/*} & \path{svc-auditoria} & GET & Eventos y línea de tiempo \\
 \end{longtable}
+}
 
 El enrutamiento es por el primer segmento después de \texttt{/api/v1}. Añadir un servicio nuevo no
 obliga a recompilar el gateway: se agrega una entrada a la tabla de prefijos y su URL por variable de
@@ -57,7 +59,7 @@ opaco de 7 días, de un solo uso.
 la clave pública del volumen \texttt{jwt-public}, y además \texttt{iss}, \texttt{aud}, \texttt{exp} y
 \texttt{jti}. Si falla, responde \texttt{401} con el código \texttt{TOKEN\_INVALID} o
 \texttt{TOKEN\_EXPIRED}, sin llamar al servicio.
-\item Si el token es válido, el gateway añade \texttt{X-User-Id} y \texttt{X-User-Role}, conserva el
+\item Si el token es válido, el gateway añade \path{X-User-Id} y \path{X-User-Role}, conserva el
 \texttt{Authorization} original y reenvía. Los servicios vuelven a verificar la firma: el gateway no
 es la única defensa.
 \item Cuando el acceso expira, el cliente llama a \texttt{POST /api/v1/auth/refresh}. Identidad revoca
@@ -76,7 +78,7 @@ El detalle de emisión, verificación y renovación está en la sección~\ref{se
 \caption{Cuotas aplicadas por el gateway}
 \label{tab:cuotas}
 \small
-\begin{tabularx}{\linewidth}{@{}p{3.6cm} p{2.0cm} p{3.2cm} Y@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}p{3.0cm} Y@{}}
 \toprule
 Ruta & Límite & Ventana & Clave del contador \\
 \midrule
@@ -105,19 +107,19 @@ El gateway no propaga el \texttt{500} del servicio ni deja al cliente esperando.
 \caption{Respuesta del gateway ante fallos del servicio de destino}
 \label{tab:fallos-gw}
 \small
-\begin{tabularx}{\linewidth}{@{}p{4.2cm} p{1.4cm} Y@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{1.4cm} Y@{}}
 \toprule
 Situación & Código & Lo que recibe el cliente \\
 \midrule
-El servicio no responde en 10 s (POC) & \texttt{504} & \texttt{Problem} \texttt{UPSTREAM\_TIMEOUT}, con \texttt{Retry-After: 15} \\
+El servicio no responde en 10 s (POC) & \texttt{504} & \texttt{Problem} \path{UPSTREAM_TIMEOUT}, con \texttt{Retry-After: 15} \\
 \addlinespace
-El servicio responde \texttt{5xx} & \texttt{503} & \texttt{Problem} \texttt{DEPENDENCY\_UNAVAILABLE}; el gateway degrada, no reproduce el error interno \\
+El servicio responde \texttt{5xx} & \texttt{503} & \texttt{Problem} \path{DEPENDENCY_UNAVAILABLE}; el gateway degrada, no reproduce el error interno \\
 \addlinespace
-El disyuntor está abierto & \texttt{503} & \texttt{Problem} \texttt{DEPENDENCY\_UNAVAILABLE} con el tiempo de recuperación \\
+El disyuntor está abierto & \texttt{503} & \texttt{Problem} \path{DEPENDENCY_UNAVAILABLE} con el tiempo de recuperación \\
 \addlinespace
 El servicio responde \texttt{4xx} & Igual & Se conserva el código y el \texttt{Problem} del servicio (validación, conflicto, no encontrado) \\
 \addlinespace
-Ruta sin servicio & \texttt{404} & \texttt{Problem} \texttt{RESOURCE\_NOT\_FOUND} \\
+Ruta sin servicio & \texttt{404} & \texttt{Problem} \path{RESOURCE_NOT_FOUND} \\
 \bottomrule
 \end{tabularx}
 \end{table}

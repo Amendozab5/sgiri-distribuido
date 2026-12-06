@@ -25,7 +25,9 @@ Cuando la incidencia ya está creada, el Publicador publica el evento \texttt{ti
 
 \subsection{Por qué el sistema se divide en estos servicios y no en otros}
 
-La descomposición siguió las áreas del negocio, no el tamaño del código. Cada corte se probó con
+La descomposición siguió las áreas del negocio, no el tamaño del código, atendiendo los criterios
+de corte y las compensaciones de rendimiento y acoplamiento documentados en la literatura sobre
+microservicios~\cite{blinowski2022,soylemez2022,abgaz2023,zhong2023}. Cada corte se probó con
 cuatro preguntas: si el conjunto cambia por el mismo motivo, si tiene un actor principal distinto, si
 puede desplegarse solo y si sus datos pueden ser consistentes dentro del servicio. El resultado son
 nueve servicios agrupados en tres familias.
@@ -46,7 +48,8 @@ guarda los bytes de las evidencias fuera de la base y sus metadatos dentro.
 \texttt{svc-auditoria} deja constancia. Los tres son reconstruibles: si se caen, el núcleo sigue
 operando y se ponen al día con los eventos.
 
-\begin{longtable}{@{}p{2.5cm} p{3.8cm} p{3.4cm} p{3.2cm} p{1.5cm}@{}}
+{\footnotesize\sloppy
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{1.3cm}@{}}
 \caption{Servicios, responsabilidad, datos y requisito que atienden}
 \label{tab:servicios}\\
 \toprule
@@ -90,6 +93,7 @@ proyección de tickets, SLA y mapa & \texttt{/analytics/sla}, \texttt{/analytics
 \texttt{svc-auditoria} & La constancia: registro inmutable de cambios &
 evento auditado, línea de tiempo & \texttt{/audit/events} & RF-11 \\
 \end{longtable}
+}
 
 La tabla~\ref{tab:servicios} se lee en los dos sentidos: cada fila tiene al menos un requisito y cada
 requisito de la E1 aparece en alguna fila. La comprobación inversa está en la
@@ -111,9 +115,9 @@ imagen.
 \subsection{Una base de datos por servicio}
 
 Cada servicio administra su propia base y \textbf{ningún servicio lee ni escribe en la base de otro}.
-Las nueve bases son \texttt{sgiri\_identidad}, \texttt{sgiri\_incidencias}, \texttt{sgiri\_campo},
-\texttt{sgiri\_inventario}, \texttt{sgiri\_directorio}, \texttt{sgiri\_documentos},
-\texttt{sgiri\_notificaciones}, \texttt{sgiri\_analitica} y \texttt{sgiri\_auditoria}. En
+Las nueve bases son \texttt{sgiri\_\allowbreak identidad}, \texttt{sgiri\_\allowbreak incidencias}, \texttt{sgiri\_\allowbreak campo},
+\texttt{sgiri\_\allowbreak inventario}, \texttt{sgiri\_\allowbreak directorio}, \texttt{sgiri\_\allowbreak documentos},
+\texttt{sgiri\_\allowbreak notificaciones}, \texttt{sgiri\_\allowbreak analitica} y \texttt{sgiri\_\allowbreak auditoria}. En
 \texttt{docker-compose.yml} cada una es un contenedor PostgreSQL distinto, con su volumen y su
 \emph{healthcheck}; en las pruebas locales se usa SQLite para no depender de Docker.
 
@@ -124,7 +128,7 @@ Las nueve bases son \texttt{sgiri\_identidad}, \texttt{sgiri\_incidencias}, \tex
 \caption{Propiedad de los datos y límites que no se cruzan}
 \label{tab:propiedad}
 \small
-\begin{tabularx}{\linewidth}{@{}p{2.8cm} p{4.4cm} Y@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.45cm} >{\raggedright\arraybackslash}p{3.85cm} Y@{}}
 \toprule
 Servicio & Datos propios & Lo que \textbf{no} puede hacer \\
 \midrule
@@ -183,6 +187,7 @@ El riesgo y su mitigación están en la tabla~\ref{tab:riesgos-e2}.
 La consistencia es fuerte dentro de cada servicio y eventual entre servicios, y esa frontera es
 explícita: el estado del ticket y la asignación nunca se leen de una copia; la notificación, la
 analítica y la auditoría sí. Las operaciones que tocan más de una base se modelan como sagas con
+acciones de compensación~\cite{navarro2025}, evitando transacciones distribuidas síncronas.
 compensación: el consumo de repuestos descuenta stock al cerrar la visita y se compensa si el ticket
 se reabre; el alta de un ticket valida al cliente antes de escribir, de modo que no necesita
 compensación. El detalle de cada saga está en el ADR-003 y en la tabla~\ref{tab:cap-e2}.

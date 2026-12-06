@@ -5,7 +5,8 @@ La matriz se lee en dos direcciones. Primero, cada requisito funcional de la E1 
 interfaz que lo implementa; segundo, cada servicio de la arquitectura atiende al menos un requisito.
 La segunda comprobación está al final de la sección.
 
-\begin{longtable}{@{}p{1.1cm} p{3.6cm} p{2.6cm} p{4.6cm} p{2.6cm}@{}}
+{\footnotesize\sloppy
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.1cm} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{2.3cm}@{}}
 \caption{Trazabilidad requisito $\rightarrow$ servicio $\rightarrow$ endpoint o evento}
 \label{tab:trazabilidad-e2}\\
 \toprule
@@ -18,45 +19,46 @@ RF & Necesidad & Servicio & Endpoint o evento & RNF \\
 \endhead
 \bottomrule
 \endfoot
-RF-01 & Registrar la incidencia con los datos mínimos & \texttt{svc-incidencias} &
-\texttt{POST /tickets}; evento \texttt{ticket.creado} & RNF-02, RNF-07 \\
+RF-01 & Registrar la incidencia con los datos mínimos & \path{svc-incidencias} &
+\texttt{POST /tickets}; evento \path{ticket.creado} & RNF-02, RNF-07 \\
 \addlinespace
-RF-02 & Ver técnicos disponibles con su carga & \texttt{svc-directorio} &
-\texttt{GET /technicians?available=true} & RNF-03 \\
+RF-02 & Ver técnicos disponibles con su carga & \path{svc-directorio} &
+\texttt{GET /technicians?\allowbreak available=true} & RNF-03 \\
 \addlinespace
-RF-03 & Asignar y notificar sin llamadas extra & \texttt{svc-incidencias},
-\texttt{svc-notificaciones} & \texttt{POST /tickets/\{id\}/assign}; evento \texttt{ticket.asignado} &
+RF-03 & Asignar y notificar sin llamadas extra & \path{svc-incidencias},
+\path{svc-notificaciones} & \texttt{POST /tickets/\{id\}/\allowbreak assign}; evento \path{ticket.asignado} &
 RNF-02 \\
 \addlinespace
-RF-04 & Cola de trabajo ordenada por vencimiento del SLA & \texttt{svc-campo},
-\texttt{svc-incidencias} & \texttt{GET /visits?technicianId}; \texttt{GET /tickets?technicianId} &
+RF-04 & Cola de trabajo ordenada por vencimiento del SLA & \path{svc-campo},
+\path{svc-incidencias} & \texttt{GET /visits?\allowbreak technicianId}; \texttt{GET /tickets?\allowbreak technicianId} &
 RNF-03 \\
 \addlinespace
-RF-05 & Actualizar el estado desde el móvil & \texttt{svc-incidencias} &
-\texttt{POST /tickets/\{id\}/status}; evento \texttt{ticket.estado\_cambiado} & RNF-09 \\
+RF-05 & Actualizar el estado desde el móvil & \path{svc-incidencias} &
+\texttt{POST /tickets/\{id\}/\allowbreak status}; evento \path{ticket.estado_cambiado} & RNF-09 \\
 \addlinespace
-RF-06 & Adjuntar la foto del trabajo & \texttt{svc-documentos} & \texttt{POST /documents};
-evento \texttt{documento.cargado} & RNF-02 \\
+RF-06 & Adjuntar la foto del trabajo & \path{svc-documentos} & \texttt{POST /documents};
+evento \path{documento.cargado} & RNF-02 \\
 \addlinespace
-RF-07 & Consultar el estado con el número de ticket & \texttt{svc-incidencias} &
-\texttt{GET /public/tickets/\{numero\}} & RNF-05 \\
+RF-07 & Consultar el estado con el número de ticket & \path{svc-incidencias} &
+\texttt{GET /public/tickets/\allowbreak \{numero\}} & RNF-05 \\
 \addlinespace
-RF-08 & Ver el cumplimiento del SLA por técnico y periodo & \texttt{svc-analitica} &
+RF-08 & Ver el cumplimiento del SLA por técnico y periodo & \path{svc-analitica} &
 \texttt{GET /analytics/sla}; \texttt{GET /reports/sla} & RNF-03 \\
 \addlinespace
-RF-09 & Reasignar un ticket vencido & \texttt{svc-incidencias}, \texttt{svc-notificaciones} &
-\texttt{POST /tickets/\{id\}/assign}; evento \texttt{ticket.asignado} & RNF-02 \\
+RF-09 & Reasignar un ticket vencido & \path{svc-incidencias}, \path{svc-notificaciones} &
+\texttt{POST /tickets/\{id\}/\allowbreak assign}; evento \path{ticket.asignado} & RNF-02 \\
 \addlinespace
-RF-10 & Crear y desactivar cuentas de técnicos & \texttt{svc-identidad}, \texttt{svc-directorio} &
+RF-10 & Crear y desactivar cuentas de técnicos & \path{svc-identidad}, \path{svc-directorio} &
 \texttt{POST /auth/password/*}; \texttt{POST/PATCH /technicians} & RNF-05 \\
 \addlinespace
-RF-11 & Rechazar una transición de estado no permitida & \texttt{svc-incidencias},
-\texttt{svc-auditoria} & \texttt{POST /tickets/\{id\}/status} con \texttt{409}; evento auditado &
+RF-11 & Rechazar una transición de estado no permitida & \path{svc-incidencias},
+\path{svc-auditoria} & \texttt{POST /tickets/\{id\}/\allowbreak status} con \texttt{409}; evento auditado &
 RNF-01 \\
 \addlinespace
-RF-12 & Registrar el consumo de repuestos al cerrar & \texttt{svc-inventario}, \texttt{svc-campo} &
-\texttt{POST /inventory/movements}; evento \texttt{visita.finalizada} & RNF-04 \\
+RF-12 & Registrar el consumo de repuestos al cerrar & \path{svc-inventario}, \path{svc-campo} &
+\texttt{POST /inventory/\allowbreak movements}; evento \path{visita.finalizada} & RNF-04 \\
 \end{longtable}
+}
 
 La matriz de César para RF-01 a RF-11 se consolidó en esta tabla; las rutas se unificaron al
 contrato completo (\texttt{/technicians}, \texttt{/tickets/\{id\}/status}).
@@ -68,19 +70,19 @@ contrato completo (\texttt{/technicians}, \texttt{/tickets/\{id\}/status}).
 \caption{Servicio $\rightarrow$ requisito que justifica su existencia}
 \label{tab:inversa}
 \small
-\begin{tabularx}{\linewidth}{@{}p{3.0cm} Y@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm} Y@{}}
 \toprule
 Servicio & Requisito(s) \\
 \midrule
-\texttt{svc-identidad} & RF-10 (cuentas y acceso) \\
-\texttt{svc-incidencias} & RF-01, RF-03, RF-05, RF-08, RF-09, RF-11 \\
-\texttt{svc-campo} & RF-04, RF-05 (trabajo en campo y sin conexión) \\
-\texttt{svc-inventario} & RF-12 (consumo de repuestos) \\
-\texttt{svc-directorio} & RF-02, RF-07 (técnicos y datos del cliente) \\
-\texttt{svc-documentos} & RF-06 (evidencias) \\
-\texttt{svc-notificaciones} & RF-03, RF-05, RF-09 (avisos) \\
-\texttt{svc-analitica} & RF-08 (reporte de SLA) \\
-\texttt{svc-auditoria} & RF-11 (registro del intento inválido) \\
+\path{svc-identidad} & RF-10 (cuentas y acceso) \\
+\path{svc-incidencias} & RF-01, RF-03, RF-05, RF-08, RF-09, RF-11 \\
+\path{svc-campo} & RF-04, RF-05 (trabajo en campo y sin conexión) \\
+\path{svc-inventario} & RF-12 (consumo de repuestos) \\
+\path{svc-directorio} & RF-02, RF-07 (técnicos y datos del cliente) \\
+\path{svc-documentos} & RF-06 (evidencias) \\
+\path{svc-notificaciones} & RF-03, RF-05, RF-09 (avisos) \\
+\path{svc-analitica} & RF-08 (reporte de SLA) \\
+\path{svc-auditoria} & RF-11 (registro del intento inválido) \\
 \bottomrule
 \end{tabularx}
 \end{table}
