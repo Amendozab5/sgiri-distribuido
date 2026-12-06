@@ -5,7 +5,7 @@
 | Fecha | 6 de diciembre de 2026 |
 | Lugar | Local de SM Soluciones Informáticas, calle Salomón Gómez, cerca de Estenio Burgos, San Carlos, Quevedo (en persona) |
 | Entrevistador | Angel Daniel Zambrano Yong (equipo MMZ) |
-| Entrevistado | Adrián Cruz Zambrano, técnico y socio de SM Soluciones Informáticas |
+| Entrevistado | Adrián Cruz Zambrano, socio y técnico de SM Soluciones Informáticas. Es técnico empírico: aprendió el oficio trabajando en el negocio y no tiene título universitario |
 | Negocio | SM Soluciones Informáticas, proveedor de internet en la parroquia San Carlos, con unos 5 años de funcionamiento y local propio |
 | Evidencia | Audio de la entrevista y foto de la reunión en `evidencias/fotos/` |
 
