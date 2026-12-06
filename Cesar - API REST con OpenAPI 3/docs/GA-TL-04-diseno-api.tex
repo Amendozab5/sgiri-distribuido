@@ -43,17 +43,17 @@
 
 \section{Justificación de las decisiones de diseño}
 
-El contrato \texttt{docs/api/openapi.yaml} (OpenAPI 3.0.3) especifica la interfaz REST del microservicio principal de SGIRI Distribuido, \texttt{servicio-incidencias} (\texttt{svc-incidencias}), encargado del proceso central del negocio: el ciclo de vida de los tickets de incidencias técnicas de un proveedor de internet. Su exposición ocurre detrás del API Gateway (\texttt{GW-01}), con autenticación Bearer JWT (RNF-05) \cite{rfc7519} y límite de tasa de 120 solicitudes/minuto por usuario (RNF-04).
+El contrato \texttt{docs/api/openapi.yaml} (OpenAPI 3.0.3) especifica la interfaz REST del microservicio principal de SGIRI Distribuido, \texttt{servicio-incidencias} (\texttt{svc-incidencias}), encargado del proceso central del negocio: el ciclo de vida de los tickets de incidencias técnicas de un proveedor de internet \cite{velepucha2023}. Su exposición ocurre detrás del API Gateway (\texttt{GW-01}), con autenticación Bearer JWT (RNF-05) documentada explícitamente en el esquema de seguridad \cite{munoz2025} y límite de tasa de 120 solicitudes/minuto por usuario (RNF-04).
 
 \begin{itemize}
-  \item \textbf{Nombres de recursos, versionado y paginación:} Se adoptó el sustantivo en plural \texttt{/api/v1/tickets} y subrecursos nominales (\texttt{/asignacion}, \texttt{/estado}) con versionado explícito en la ruta (\texttt{/api/v1/}). Esto corrige rutas del monolito previo (\texttt{SGIRI}), que empleaba sufijos y verbos como \texttt{/api/tickets/all} o \texttt{/api/tickets/\{id\}/assign}. Los listados (\texttt{GET /api/v1/tickets}) incorporan paginación (\texttt{page}, \texttt{limit} $\le 50$, metadatos \texttt{PaginacionMeta}) para evitar respuestas masivas bajo picos de carga. Las operaciones sobre un recurso puntual emplean el identificador de ruta \texttt{\{ticketId\}}, aplicando \texttt{GET}, \texttt{POST}, \texttt{PUT} y \texttt{PATCH} según la semántica de HTTP \cite{rfc9110}.
-  \item \textbf{Códigos de estado HTTP elegidos:} Todos los endpoints documentan \texttt{200} (o \texttt{201 Created} con cabecera \texttt{Location} en \texttt{POST}), \texttt{400 Bad Request} ante errores de validación o sintaxis, \texttt{401 Unauthorized} cuando falta o expira el token Bearer JWT, \texttt{404 Not Found} si el ticket, cliente o técnico no existe, y \texttt{500 Internal Server Error} para fallos no controlados \cite{rfc9110}. Adicionalmente, se incluye \texttt{409 Conflict} en \texttt{PATCH .../asignacion} y \texttt{PATCH .../estado} para rechazar transiciones prohibidas de la máquina de estados (RF-11) o reasignaciones sobre tickets cerrados (RF-09), y \texttt{503 Service Unavailable} en \texttt{GET /api/v1/tickets/\{ticketId\}} cuando \texttt{svc-directorio} no responde (degradación controlada del ADR-002).
+  \item \textbf{Nombres de recursos, versionado y paginación:} Se adoptó el sustantivo en plural \texttt{/api/v1/tickets} y subrecursos nominales (\texttt{/asignacion}, \texttt{/estado}) con versionado explícito en la ruta (\texttt{/api/v1/}), siguiendo prácticas recomendadas de diseño y especificación REST \cite{coblenz2023}. Esto corrige rutas del monolito previo (\texttt{SGIRI}), que empleaba sufijos y verbos como \texttt{/api/tickets/all} o \texttt{/api/tickets/\{id\}/assign} \cite{velepucha2023}. Los listados (\texttt{GET /api/v1/tickets}) incorporan paginación (\texttt{page}, \texttt{limit} $\le 50$, metadatos \texttt{PaginacionMeta}) para evitar respuestas masivas bajo picos de carga. Las operaciones sobre un recurso puntual emplean el identificador de ruta \texttt{\{ticketId\}}, aplicando \texttt{GET}, \texttt{POST}, \texttt{PUT} y \texttt{PATCH} según la semántica de HTTP \cite{rfc9110}.
+  \item \textbf{Códigos de estado HTTP elegidos:} Todos los endpoints documentan \texttt{200} (o \texttt{201 Created} con cabecera \texttt{Location} en \texttt{POST}), \texttt{400 Bad Request} ante errores de validación o sintaxis, \texttt{401 Unauthorized} cuando falta o expira el token Bearer JWT \cite{munoz2025}, \texttt{404 Not Found} si el ticket, cliente o técnico no existe, y \texttt{500 Internal Server Error} para fallos no controlados \cite{rfc9110}. Adicionalmente, se incluye \texttt{409 Conflict} en \texttt{PATCH .../asignacion} y \texttt{PATCH .../estado} para rechazar transiciones prohibidas de la máquina de estados (RF-11) o reasignaciones sobre tickets cerrados (RF-09), y \texttt{503 Service Unavailable} en \texttt{GET /api/v1/tickets/\{ticketId\}} cuando \texttt{svc-directorio} no responde (degradación controlada del ADR-002).
   \item \textbf{Formato único de errores:} Todas las respuestas de error (\texttt{400}, \texttt{401}, \texttt{404}, \texttt{409}, \texttt{500} y \texttt{503}) referencian el mismo esquema \texttt{ErrorResponse} (\texttt{timestamp}, \texttt{status}, \texttt{error}, \texttt{message}, \texttt{path}, \texttt{correlationId} y arreglo opcional \texttt{details} por campo), inspirado en \cite{rfc9457} y acoplado al encabezado \texttt{X-Correlation-Id} del ADR-002 para trazabilidad entre servicios.
 \end{itemize}
 
 \section{Relación entre endpoints y requisitos funcionales del PFC}
 
-La Tabla~\ref{tab:trazabilidad} vincula los seis endpoints documentados en OpenAPI 3.0 \cite{openapi303} y en la colección Postman (\nolinkurl{docs/api/sgiri-tickets.postman_collection.json}) con los requisitos funcionales de SGIRI Distribuido.
+La Tabla~\ref{tab:trazabilidad} vincula los seis endpoints documentados en OpenAPI 3.0 \cite{coblenz2023} y en la colección Postman (\nolinkurl{docs/api/sgiri-tickets.postman_collection.json}) con los requisitos funcionales de SGIRI Distribuido.
 
 \begin{table}[H]
 \centering
@@ -107,17 +107,20 @@ Para la elaboración de esta actividad se utilizó asistencia de un modelo de le
 \begin{thebibliography}{9}
 \scriptsize
 \setlength{\itemsep}{1pt}
-\bibitem{openapi303}
-OpenAPI Initiative, \textit{OpenAPI Specification v3.0.3}, Linux Foundation, feb. 2020. [En línea]. Disponible en: \url{https://spec.openapis.org/oas/v3.0.3}
+\bibitem{velepucha2023}
+V.~Velepucha y P.~Flores, ``A Survey on Microservices Architecture: Principles, Patterns and Migration Challenges,'' \textit{IEEE Access}, vol.~11, pp.~88339--88358, 2023. DOI: \texttt{10.1109/access.2023.3305687}.
+
+\bibitem{munoz2025}
+D.~C.~Muñoz Hurtado, S.~Serbout y C.~Pautasso, ``Mining Security Documentation Practices in OpenAPI Descriptions,'' en \textit{2025 IEEE 22nd International Conference on Software Architecture (ICSA)}, mar. 2025, pp.~119--130. DOI: \texttt{10.1109/icsa65012.2025.00021}.
+
+\bibitem{coblenz2023}
+M.~Coblenz, W.~Guo, K.~Voozhian y J.~S.~Foster, ``A Qualitative Study of REST API Design and Specification Practices,'' en \textit{2023 IEEE Symposium on Visual Languages and Human-Centric Computing (VL/HCC)}, oct. 2023, pp.~148--156. DOI: \texttt{10.1109/vl-hcc57772.2023.00025}.
 
 \bibitem{rfc9110}
-R.~Fielding, M.~Nottingham y J.~Reschke, \textit{HTTP Semantics}, RFC 9110, Internet Engineering Task Force (IETF), jun. 2022. DOI: \texttt{10.17487/RFC9110}.
-
-\bibitem{rfc7519}
-M.~Jones, J.~Bradley y N.~Sakimura, \textit{JSON Web Token (JWT)}, RFC 7519, Internet Engineering Task Force (IETF), may. 2015. DOI: \texttt{10.17487/RFC7519}.
+R.~Fielding, M.~Nottingham y J.~Reschke, Eds., \textit{HTTP Semantics}, RFC 9110, Internet Engineering Task Force (IETF), jun. 2022. DOI: \texttt{10.17487/rfc9110}.
 
 \bibitem{rfc9457}
-E.~Wilde y S.~Nottingham, \textit{Problem Details for HTTP APIs}, RFC 9457, Internet Engineering Task Force (IETF), jul. 2023. DOI: \texttt{10.17487/RFC9457}.
+M.~Nottingham, E.~Wilde y S.~Dalal, \textit{Problem Details for HTTP APIs}, RFC 9457, Internet Engineering Task Force (IETF), jul. 2023. DOI: \texttt{10.17487/rfc9457}.
 \end{thebibliography}
 \endgroup
 
