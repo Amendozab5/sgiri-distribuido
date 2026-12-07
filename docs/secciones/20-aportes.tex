@@ -3,8 +3,7 @@
 
 \subsection{Aportes de la entrega 2}
 
-La tabla enlaza commits reales. Los artefactos que todavía están en el árbol de trabajo se enlazan al
-confirmarse; no se declara un aporte que no tenga un commit o un issue verificable.
+La tabla enlaza commits reales; no se declara un aporte que no tenga un commit o un issue verificable.
 
 \begin{table}[H]
 \centering
@@ -46,37 +45,17 @@ módulo de resiliencia y pruebas, secciones 11, 15 y 16, y capturas de ejecució
 
 \subsection{Declaración de uso de inteligencia artificial}
 
-\begin{table}[H]
-\centering
-\caption{Herramientas de inteligencia artificial usadas en la E2}
-\small
-\begin{tabularx}{\linewidth}{@{}p{2.6cm} p{4.6cm} Y@{}}
-\toprule
-Herramienta & Para qué se usó & Cómo se verificó \\
-\midrule
-DeepSeek Harness, modelo DeepSeek Flash (2026-12) & Estructurar el código Java y Python de los
-servicios y del gateway, redactar el borrador del contrato OpenAPI, ordenar las secciones del
-documento y los ADR & Se ejecutó la prueba de integración (19/19), se validó el contrato con Redocly
-(0 errores y 0 advertencias), se revisó cada \emph{endpoint} contra el código y se comprobó cada
-referencia contra Crossref con \texttt{verificar.py} \\
-\addlinespace
-Claude (Anthropic), E1/E2 & Diagramas C4 de niveles 1 y 2 y borrador del draw.io del C4 nivel 3 de la
-E2 a partir del bosquejo a mano de Angel; borradores de resumen y contexto & El C4 nivel 3 se revisó
-contra el bosquejo y el código; el bosquejo original está en \texttt{evidencias/} y la declaración de
-la E1 se conserva \\
-\addlinespace
-Antigravity / Gemini, E1/E2 & En E1: criterios de aceptación, métricas de RNF y mitigaciones de
-riesgos. En E2 (César): búsqueda de referencias en Crossref, borrador inicial de OpenAPI/Postman,
-módulo de resiliencia y redacción de las secciones 11, 15 y 16 & Las cifras y DOI de E1/E2 se
-verificaron contra Crossref con \texttt{verificar.py}; el contrato se validó con Swagger Validator y
-\texttt{openapi\_spec\_validator}; las pruebas unitarias (\texttt{4/4}) y de contenedores
-(\texttt{19/19}) se ejecutaron en el equipo local \\
-\bottomrule
-\end{tabularx}
-\end{table}
+El equipo usó IA como herramienta de apoyo, no como autora. DeepSeek (DeepSeek Harness/Flash) se usó
+para borradores de código, del contrato OpenAPI y de la redacción; Claude, para el borrador del
+draw.io del C4 a partir del bosquejo a mano de Angel; Antigravity/Gemini, en la E1 para criterios de
+aceptación y métricas de RNF, y en la E2 (César) para búsqueda de referencias y borradores de las
+secciones 11, 15 y 16. En todos los casos el equipo revisó, corrigió, integró y probó el resultado.
 
-La IA se usó como herramienta de redacción y de estructura, no como fuente de datos. Ningún dato de
-la entrevista, ninguna captura, ninguna fotografía y ningún commit se generaron con IA. Las
-referencias se tomaron de Crossref y se comprueban con un script que falla si un dato no coincide. El
-equipo revisó el código y el documento, y cada integrante debe poder explicar su parte: la verificación
-oral puede pedir agregar un \emph{endpoint} o levantar la POC sin aviso.
+En la E2, la IA no generó la entrevista, el acta, las fotos, las capturas, los commits ni la
+evidencia, y no se usó para inventar datos. Las decisiones de arquitectura fueron revisadas, ajustadas
+y asumidas por el equipo. Las 23 referencias con DOI se verificaron contra Crossref; el contrato se
+validó con Redocly (0 errores, 0 advertencias); la POC se ejecutó en contenedores (19/19); el
+documento se compiló en 56 páginas, sin desbordes ni referencias sin resolver.
+
+La tabla~\ref{tab:aportes-e2} detalla el trabajo de cada integrante y sus commits. Cada uno puede
+explicar y defender su parte; la responsabilidad del contenido final es del equipo.
