@@ -2,11 +2,55 @@
 \label{anexo:acta-e2}
 
 La E1 cerró sin entrevista: el entrevistado no estuvo disponible y no hubo acta. Para la E2 el equipo
-retomó el contacto y realizó la entrevista el \pendiente{fecha exacta, nombre, cargo y organización
-del entrevistado}. El acta firmada y, si el entrevistado lo autorizó, el audio con consentimiento
-están en \texttt{evidencias/acta/}. Cada cifra del documento que proviene de esa conversación cita
-\texttt{[Acta, P\#]}; si la entrevista no se concreta, esta sección declara el motivo y se usa la
-encuesta con respuestas crudas, no datos de ejemplo.
+realizó la entrevista el \textbf{6 de diciembre de 2026} en el local de SM Soluciones Informáticas,
+San Carlos, Quevedo, con \textbf{Adrián Cruz Zambrano}, socio y técnico; el entrevistador fue Angel
+Daniel Zambrano Yong. La transcripción está en \path{evidencias/acta/acta-entrevista-2026-12-06.md};
+la copia firmada, con cédula y teléfono redactados, en
+\path{evidencias/acta/acta-entrevista-2026-12-06-firmada-redactada.pdf}; la conversación de firma en
+\path{evidencias/acta/2026-12-06_whatsapp-firma.png}. El original firmado se entrega al docente y no se
+versiona. El entrevistado autorizó la grabación, autorizó citar la organización y declaró ser familiar
+del entrevistador. Cada cifra del documento que proviene de esa conversación cita
+\texttt{[Acta, R\#]}; los requisitos que la entrevista no confirma se marcan como supuesto de diseño.
+
+\begin{table}[H]
+\centering
+\caption{Validación de los requisitos con el acta del 6/12/2026}
+\label{tab:validacion-acta}
+\small
+\begin{tabularx}{\linewidth}{@{}p{1.1cm} p{3.4cm} p{3.4cm} Y@{}}
+\toprule
+ID & Requisito & Respuesta del acta & Estado en la E2 \\
+\midrule
+RF-01 & Registrar la incidencia & R3, R6 & Validado \\
+\addlinespace
+RF-02 & Asignar técnico & R2, R4 (sin especialidad) & Validado; criterio ajustado a cercanía y disponibilidad \\
+\addlinespace
+RF-03 & Asignar y notificar & R4, R5 & Validado; la notificación es mejora de diseño \\
+\addlinespace
+RF-04 & Cola y SLA & R6, R7 & Validado; el SLA es objetivo de diseño \\
+\addlinespace
+RF-05 & Estado desde el móvil & R5 & Validado; el móvil es mejora de diseño \\
+\addlinespace
+RF-06 & Adjuntar la foto & No se mencionó & Supuesto de diseño, no confirmado \\
+\addlinespace
+RF-07 & Consultar por número & R5, R8 & Validado; el número es mejora de diseño \\
+\addlinespace
+RF-08 & Reporte de SLA & R6, R9 & Validado; el reporte es mejora de diseño \\
+\addlinespace
+RF-09 & Reasignar un vencido & R7 & Validado; la reasignación es mejora de diseño \\
+\addlinespace
+RF-10 & Cuentas de técnicos & R2 & Validado \\
+\addlinespace
+RF-11 & Rechazar transición inválida & R5 & Validado \\
+\addlinespace
+RF-12 & Registrar repuestos & No se mencionó & No confirmado; se mantiene como esqueleto E3 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Los RNF-01 y RNF-06 se apoyan en R1 (50 clientes) y R6 (10 reclamos por semana); los demás son
+objetivos de diseño medibles. La entrevista no confirma el uso de repuestos, por lo que
+\texttt{svc-inventario} se mantiene como esqueleto de la E3 y no como requisito validado.
 
 \section{Verificación de compilación}
 \label{anexo:compilacion}
@@ -28,7 +72,7 @@ Errores de LaTeX & 0 \\
 Referencias sin resolver & 0 \\
 Citas sin resolver & 0 \\
 Desbordes de línea (\texttt{Overfull \textbackslash hbox}) & 0 \\
-Páginas del PDF & 56 páginas \\
+Páginas del PDF & 57 páginas \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -45,9 +89,15 @@ Páginas del PDF & 56 páginas \\
 \toprule
 Evidencia & Archivo & Estado \\
 \midrule
-Fotografía de la sesión de diseño & \path{evidencias/fotos/2026-12-04-sesion.jpg} & Pendiente 4/12 \\
+Fotografía de la sesión de diseño & \path{evidencias/fotos/angel-bosquejo-2026-12-06.jpg} & Entregada 6/12 \\
 \addlinespace
-Fotografía del bosquejo a mano & \path{evidencias/fotos/2026-12-04-bosquejo.jpg} & Pendiente 4/12 \\
+Fotografía de la entrevista & \path{evidencias/fotos/entrevista-sm-2026-12-06.jpg} & Entregada 6/12 \\
+\addlinespace
+Acta transcrita & \path{evidencias/acta/acta-entrevista-2026-12-06.md} & Entregada 6/12 \\
+\addlinespace
+Acta firmada (copia redactada) & \texttt{evidencias/acta/}\newline\texttt{acta-entrevista-2026-}\newline\texttt{12-06-firmada-}\newline\texttt{redactada.pdf} & Firmada 6/12; cédula y teléfono redactados \\
+\addlinespace
+Conversación de firma & \path{evidencias/acta/2026-12-06_whatsapp-firma.png} & Entregada 6/12 \\
 \addlinespace
 Compose con contenedores saludables & \path{evidencias/capturas/e2-01-compose.jpg} & Entregada 5/12 \\
 \addlinespace
@@ -57,9 +107,7 @@ Llamada con token & \path{evidencias/capturas/e2-03-token.jpg} & Entregada 5/12 
 \addlinespace
 Llamada sin token & \path{evidencias/capturas/e2-04-sin-token.jpg} & Entregada 5/12 \\
 \addlinespace
-Acta o audio de la entrevista & \path{evidencias/acta/2026-12-03-*.pdf} & Pendiente 3/12 \\
-\addlinespace
-Video de presentación & Enlace en \texttt{README.md} & Pendiente 4/12 \\
+Video de presentación & Enlace en \texttt{README.md} & No listado (verificar) \\
 \bottomrule
 \end{tabularx}
 \end{table}

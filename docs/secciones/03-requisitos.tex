@@ -5,19 +5,21 @@
 Formato de historia de usuario: \emph{Como} [rol], \emph{quiero} [acción], \emph{para}
 [beneficio]. Cada historia lleva al menos dos criterios de aceptación verificables, escritos como
 situación concreta con resultado esperado (dado / cuando / entonces).
-La columna de origen indica la pregunta del guion de entrevista de la que sale cada requisito.
-Como la entrevista no se realizó antes del cierre de E1, todos los orígenes están marcados como
-\emph{sin validar} (ver el anexo~\ref{anexo:acta}).
+La columna de origen es la de la E1 y se conserva como historia: la entrevista no se realizó antes
+de ese cierre y por eso figura como \emph{sin validar}. En la E2 se realizó la entrevista del
+6/12/2026; la validación de cada requisito con las respuestas del acta está en el
+anexo~\ref{anexo:acta-e2}. Los requisitos que la entrevista no confirma se marcan allí como supuesto
+de diseño.
 
 \begin{longtable}{@{}c p{4.2cm} p{5.3cm} p{3.3cm}@{}}
 \caption{Historias de usuario y criterios de aceptación}
 \label{tab:rf}\\
 \toprule
-ID & Historia de usuario & Criterios de aceptación & Origen (guion) \\
+ID & Historia de usuario & Criterios de aceptación & Origen E1 (guion) \\
 \midrule
 \endfirsthead
 \toprule
-ID & Historia de usuario & Criterios de aceptación & Origen (guion) \\
+ID & Historia de usuario & Criterios de aceptación & Origen E1 (guion) \\
 \midrule
 \endhead
 \bottomrule
@@ -37,9 +39,9 @@ disponibilidad, \emph{entonces} el sistema lista cada técnico con su estado y l
 abiertos ordenados de menor a mayor carga.
 \newline \emph{Dado} que todos los técnicos están ocupados o inactivos, \emph{cuando} consulto la
 vista, \emph{entonces} el sistema muestra el aviso «Sin técnicos disponibles» sin bloquear la pantalla.
-\newline \emph{Dado} un caso clasificado como falla de fibra, \emph{cuando} abro la vista de
-disponibilidad, \emph{entonces} solo se listan los técnicos con especialidad en fibra.
-& Guion, P6 (sin validar) \\
+\newline \emph{Dado} un caso en una zona, \emph{cuando} abro la vista de disponibilidad,
+\emph{entonces} se listan primero los técnicos libres y más cercanos a esa zona.
+& Guion, P6 (sin validar; ajustado con Acta R2/R4) \\
 \addlinespace
 RF-03 & \textbf{Como} agente, \textbf{quiero} asignar un ticket a un técnico y notificarlo
 \textbf{para} que el trabajo empiece sin llamadas adicionales.

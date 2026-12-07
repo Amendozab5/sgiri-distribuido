@@ -56,7 +56,7 @@ RF-11 & Rechazar una transición de estado no permitida & \path{svc-incidencias}
 RNF-01 \\
 \addlinespace
 RF-12 & Registrar el consumo de repuestos al cerrar & \path{svc-inventario}, \path{svc-campo} &
-\texttt{POST /inventory/\allowbreak movements}; evento \path{visita.finalizada} & RNF-04 \\
+\texttt{POST /inventory/\allowbreak movements}; evento \path{visita.finalizada} & RNF-04 (no confirmado; E3) \\
 \end{longtable}
 }
 
@@ -87,7 +87,7 @@ Servicio & Requisito(s) \\
 \end{tabularx}
 \end{table}
 
-Ningún RF queda sin servicio y ningún servicio queda sin RF. La única dependencia es RF-12: si la
-entrevista del 3/12 no confirma el uso de repuestos, \texttt{svc-inventario} se retira y la matriz se
-reduce a once requisitos y ocho servicios, como se registra en el ADR-003. La decisión se toma con el
-acta, no con una suposición.
+Ningún RF queda sin servicio y ningún servicio queda sin RF. La única dependencia es RF-12: la
+entrevista del 6/12 no confirmó el uso de repuestos, así que \texttt{svc-inventario} se mantiene como
+esqueleto E3 y RF-12 se marca como no confirmado en el anexo~\ref{anexo:acta-e2}. No se presenta como
+requisito validado ni se usa para justificar la matriz.

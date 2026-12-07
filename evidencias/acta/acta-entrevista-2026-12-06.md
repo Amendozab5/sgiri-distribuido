@@ -7,7 +7,7 @@
 | Entrevistador | Angel Daniel Zambrano Yong (equipo MMZ) |
 | Entrevistado | Adrián Cruz Zambrano, socio y técnico de SM Soluciones Informáticas. Es técnico empírico: aprendió el oficio trabajando en el negocio y no tiene título universitario |
 | Negocio | SM Soluciones Informáticas, proveedor de internet en la parroquia San Carlos, con unos 5 años de funcionamiento y local propio |
-| Evidencia | Audio de la entrevista y foto de la reunión en `evidencias/fotos/` |
+| Evidencia | Audio de la entrevista, foto de la reunión y copia firmada (cédula y teléfono redactados) en `evidencias/acta/` |
 
 ## Respuestas
 
@@ -49,3 +49,10 @@ Descuidar la atención al cliente. Con pocos clientes, perder a uno pesa mucho. 
 - El cierre de una incidencia depende de la confirmación del cliente (respuesta 5).
 - El canal real de entrada hoy es WhatsApp y llamada (respuesta 3).
 - Hay un horario de atención hasta las 20:00 (respuesta 5).
+
+## Firma
+
+La copia firmada, con cédula y teléfono redactados, está en
+`evidencias/acta/acta-entrevista-2026-12-06-firmada-redactada.pdf`. El original firmado se entrega al
+docente y no se versiona. La conversación de firma está en
+`evidencias/acta/2026-12-06_whatsapp-firma.png`.
