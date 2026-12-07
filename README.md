@@ -209,9 +209,9 @@ sistema en la misma imagen. No se recortan ni se editan.
 
 ## Video de presentación
 
-**Enlace:** *(pendiente de grabación, sábado 5 de diciembre de 2026)*
+**Enlace:** https://youtu.be/T-iKQ-SlqG4
 
-Duración: 5 a 7 minutos. Cada integrante explica su parte con rostro y voz, y se muestra la prueba de
+Video grupal de la E2. Cada integrante explica su parte con rostro y voz y se muestra la prueba de
 concepto desde `docker compose up`.
 
 ## Seguridad
